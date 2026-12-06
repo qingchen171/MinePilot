@@ -1,11 +1,11 @@
 # PROJECT_STATUS
 
 **项目：MinePilot / Minesweeper Product**  
-**状态更新时间：2026-10-29**
+**状态更新时间：2026-12-06**
 **控制文档版本：v1.0 FROZEN**  
 **正式游戏代码：Stage 1 core、Stage 2 persistence、Stage 3 Item systems 与 Stage 4 gameplay/economy/persistence compatibility gate 均已完成。Stage 0–4 已由既有 frozen tags 确认 FROZEN / PASS；Stage 5 IN PROGRESS，S5-01 至 S5-08 PASS / CLOSED。Production 保持单一 Stage 4 Runtime/Account authority 与唯一 guarded Save v4 writer。**
 
-**最终 Stage 5 产品验收仍未通过。原体验的 FAILED 记录保留；Elio 已于 2026-10-27 明确 PASS 桌面重制 Gate A 三屏视觉方向（含最后 Game 主角/数字放大）。Gate A 受控越界窄幅设计冻结已完成，见 PR #93 及下方分级证据；这不是 Gate B 或最终产品 PASS。S5-09 Formal Closeout 仍暂停，未 PASS/CLOSED；Stage 5 IN PROGRESS，Stage 6/7 LOCKED，不得创建冻结标签。Gate B 未开始，须 Elio 单独授权。**
+**Elio 已于 2026-12-06 明确授予桌面重制 Gate B 产品 PASS。Gate A 三屏视觉 PASS 及 PR #93 窄幅受控越界设计冻结仍有效。原体验的 FAILED 记录保留；最终 Stage 5 产品验收仍未通过，S5-09 NOT CLOSED，Formal Closeout 暂停。Stage 5 IN PROGRESS，Stage 6/7 LOCKED。**
 
 ## 当前事实
 
@@ -152,7 +152,7 @@
 - Revision/integration 合同：Restart/Retry 不重置 revision；stale expected revision、lost ownership 与 storage failure 继续由 S2-06/S2-05 边界拒绝，不得留下半个 attempt；成功后通过 S2-07 reopen path 只能恢复新的 runId、Board 与 revision，旧 attempt 不得重新成为 authority。
 - Future new-attempt boundary：未来 attempt-local reward placement、Lucky/run-local facts、item usage 与 assistance 应接入同一 new-attempt boundary，但 S2-08 不创建假 Reward、Item、Account 或 Stage 3/4 Save 数据。
 
-## 当前阶段
+## 历史记录 — Stage 3 冻结候选
 
 **STAGE 3 FROZEN CANDIDATE；STAGE 0/1/2 FROZEN / PASS**
 
@@ -199,9 +199,30 @@ Stage 0 工程骨架、Stage 1 核心棋盘、Stage 2 State + Save 均已 FROZEN
 
 ## 唯一下一行动
 
-**Stage 5 / S5-09 Product Acceptance Remediation — Desktop Presentation Redesign Implementation, Gate B small playable production-L1 slice**
+**Stage 5 / S5-09 Product Acceptance Remediation — Desktop Presentation Redesign Implementation（Gate B 后的剩余交付，docs/22 §8.4）**
 
-**等待 Elio 单独授权；Gate B has NOT started。** 此入口只安排后续小型生产 L1 可玩切片，不构成本次实施许可。当前状态同步 PR 自身的独立只读 Reviewer、branch/PR/main Linux Quality、受保护合并及最终 Recovery 尚未齐备时，有效任务仍为本次 status-only closeout；全部实际通过后，本入口生效，但仍须取得 Elio 的单独 Gate B 授权才能实施。本轮只同步本状态文件，不改代码、测试、配置、美术或冻结合同，不生成新图、不创建 Stage 5 tag。三张已选设计参考及其完整哈希、来源和归档授权以 `docs/design-references/s5-09-gate-a/reference-manifest.json` 为精确身份权威，`README.md` 为来源/使用边界记录；所有原始未跟踪草稿保留。
+本入口在状态同步的 Reviewer、branch/PR/main Linux Quality、受保护合并及最终 Recovery 全部通过后生效。剩余 Implementation 由后续任务执行。完成后仍须按 docs/22 §8.5 通过适用工程回归、缺陷处置及 Elio 最终 hands-on Stage 5 产品验收，再另行授权 Formal Closeout。
+
+### Gate B — small playable production-L1 slice — 工程集成完成 / 产品 PASS
+
+- **VERIFIED — Elio 决定（2026-12-06）：** “Gate B 正式通过。旗帜、道具图标等占位美术保留为后续必须完成的事项。按仓库权威和审计规则继续推进。” 批准范围为 Gate B 的小型可玩生产 L1（9×9、10 Mines、无障碍）。下方后续义务与最终产品验收仍待完成。
+- **VERIFIED — Git 和 Linux Quality：** 三个 PR 已合入受保护 `main`，各 merge tree 与对应 reviewed head 完全相同。以下各 run 的 `Linux quality gate` 与完整质量步骤均为 Success。#96 的 main attempt 1 被取消，attempt 2 实际通过。
+
+| PR / 交付 | 最终 reviewed head | 合并 main | Linux Quality（branch / PR / main） |
+|---|---|---|---|
+| [#95](https://github.com/qingchen171/MinePilot/pull/95) — 可玩 L1、共享棋盘几何、受控越界探险角色与最小 HUD | `fcbbee831c5d1c4d2d05d06db7472ae4ce546c14` | `b850b30025ffeaeec337b54e2f3d54d54ebec2b2` | [40837659379](https://github.com/qingchen171/MinePilot/actions/runs/40837659379) / [40839128822](https://github.com/qingchen171/MinePilot/actions/runs/40839128822) / [40840951598](https://github.com/qingchen171/MinePilot/actions/runs/40840951598) |
+| [#96](https://github.com/qingchen171/MinePilot/pull/96) — 蓝金动态数字、修正普通窗口失焦/聚焦导致的重进误判 | `8a98801d8d6704f41e3e975c7935f7f2cbbeddaa` | `a47c8e5a377c9e3c750a46499437db39ec3612c8` | [41621437983](https://github.com/qingchen171/MinePilot/actions/runs/41621437983) / [41628631680](https://github.com/qingchen171/MinePilot/actions/runs/41628631680) / [41633470473 attempt 2](https://github.com/qingchen171/MinePilot/actions/runs/41633470473/attempts/2) |
+| [#97](https://github.com/qingchen171/MinePilot/pull/97) — F5 释放本页持有的 lease、跨页保留 Reload 要求、修正鼠标高亮并移除移动拖尾/圆环 | `32ec01fcbd66e5d0ebedbb6e962214c35ed51020` | `c6328a97354413f8f92078896594e8750b2eccd3` | [41678933945](https://github.com/qingchen171/MinePilot/actions/runs/41678933945) / [41682944022](https://github.com/qingchen171/MinePilot/actions/runs/41682944022) / [41685179080](https://github.com/qingchen171/MinePilot/actions/runs/41685179080) |
+
+- **VERIFIED — 恢复副本与可复核证据：** 三个保留的隔离 checkout 均与上表合并 SHA/tree 匹配且干净，保有 build 产物。每份副本的三张生产分层 PNG 与三张 Gate A 参考 PNG 的哈希和尺寸均与对应 manifest 一致，设计几何 36+36 检查通过。Linux 日志确认 #95/#96/#97 分别通过 974/273/116、974/273/121、975/278/125 项 unit/integration/Playwright 测试。真实生产 L1 试玩、由生成 L1 构造的严格 v4 兼容布局覆盖、以及设计几何复核各有独立用途。
+- **REPORTED — 历史 Reviewer、本地质量与 Recovery 执行：** 三个 PR 正文均记录对上表精确 head 的独立只读 AI Reviewer PASS；#96/#97 另保留本地审查报告。记录属于独立技术审查，GitHub 未提交对应的正式 approval。历史本地质量及 locked install/build、浏览器恢复 smoke 均报告 PASS；#96 记录原样 F5 和无写入的导航，#97 记录反复 F5 精确恢复后立即提交新 Move/Flag。#96 正文的合并后门禁待定字样已被实际 CI 结果和保留的最终 Recovery 记录取代。本轮复核已有记录及产物，未重跑历史套件或浏览器 smoke。
+- **兼容与恢复：** `src/assets/GATE_B_HANDOFF.md` 及生产资产 provenance 保留当时的验收快照和 §7.1 记录；当前产品决定以本状态为准。#97 将现有 owner-checked release 接入页面会话销毁，保存仍由单一 Runtime/session 与 guarded Save v4 writer 执行，玩法、RNG、生产 L1、Item/Reward/Benben 及 Save schema/version 均保持。中断退出或释放失败仍走租约到期/显式 Reload，localStorage 无 atomic CAS。Gate B 稳定实现点为 `c6328a97354413f8f92078896594e8750b2eccd3`（tree `8add520936446b14920b81eaf43a13bcdafd3f97`）。本状态同步的门禁由对应 PR/Git/CI 与实际 Recovery 记录核验；若需回退，使用以该实现点为基础的受审查 docs-only revert，保留存档、草稿及历史验收。
+
+#### Gate B 后的必交付项（docs/22 §§5–8）
+
+- 落地 Home 和 Levels 的已批准方向；只将真实生产关卡作为可玩内容。完成生产旗帜及其他公开棋盘标记美术，未知 Safe 与隐藏 Mine 继续同样呈现。完成四种正式 Item 图标及依公开权威呈现的可用、不可用、临时和已消耗状态。
+- 完成按情境呈现的 Item、Reward、Benben、pending/终局及教程反馈。视觉与音效只消费已提交、可证实的操作结果；保留可访问状态、九个教程里程碑及显式确认。Shop、Settings、Feedback 首轮统一风格。**FR-021** 另保留三页、弹窗及辅助页与核心页面同等级的全质量精修义务，须单独授权和逐页验收。
+- 交付完整中文优先的集中式可见/无障碍文案和 `zh-CN` 页面信息。Home 角落明确语言可用状态，英文未完成时显示即将支持。交付获许可、可舒适循环的 BGM 及卡通 SFX；按 §6 为 Airplane、Lucky、Revive、踩雷待定与胜利提供视听反馈，保留已提交的两个音频设置及播放安全边界。所有素材按 §5 记录分层、权限、署名及性能，任何支出须 Elio 事先批准。完整双语、移动适配、Skin、后续正式关卡及部署继续按 Stage 6/7 锁定边界待办。
 
 ### Gate A visual PASS / narrow controlled-overflow Design FROZEN — COMPLETE
 
@@ -213,11 +234,11 @@ Stage 0 工程骨架、Stage 1 核心棋盘、Stage 2 State + Save 均已 FROZEN
 - **REPORTED — 原独立只读 AI Reviewer：** PR #93 body 记录最终 reviewed head `0141d7725538312e6e4b88c0cb9c802bafecfa63` 的 PASS；初审指出一处提前声称 frozen 的 README 句子，修正后复核 PASS。此为保留的独立 agent 审查报告，不是 GitHub human approval，也不冒称本轮重新执行 full-diff review。
 - **REPORTED — 原本地质量与最终隔离 Recovery：** 原完整 `npm run quality` 在 `2ab5184f04273b93af3569e7402e6e6c37f6878d` PASS：64 unit files / 968 tests、32 integration files / 273 tests、66 Playwright tests，Architecture/TypeScript/Build PASS，未出现 EACCES；随后 `0141d77` 只修 README 句子，合并树不变。上一轮最终隔离副本在 `d5c369e` 恢复参考图、哈希、尺寸、36 exact-minimum + 36 allocated-viewport geometry cases、唯一 Next Action 与阶段限制并保持 clean，报告 PASS。该报告是本次接收的历史证据，不冒称重跑本地 suite/Recovery，也不把算术称为浏览器实现证明。
 - 上述门禁支持本次窄幅 **Design FROZEN / COMPLETE**；只完成 Gate A 设计冻结，不关闭 S5-09。当前 status-only PR 自身的质量、独立 Reviewer、branch/PR/main CI 与最终 Recovery 证据由其实际 PR/Git/CI 记录恢复，未完成前不得预称 PASS。本状态差异回滚为受审查的 docs-only revert，恢复点 `d5c369eae45523b904488b263cd277649868ca33`；不撤销 Elio 历史 Gate A 批准、不删草稿、不改 Save 或移动 frozen tags。
-- **仍未验证/未授权：** Gate B 实际 sprite/frame masks、contrast、四视口边角/DPR/zoom/scroll、DOM/Phaser hit、keyboard/focus、F5/Recovery/uncertain interruption 等实现证据；生产资产逐项清单与许可仍待后续；Gate B 未开始且须 Elio 单独授权。S5-09 未 PASS/CLOSED，Stage 5 IN PROGRESS，Stage 6/7 LOCKED，最终产品验收 FAILED hold、PR #90/G1–G9、Save v4、单 Runtime/session/guarded writer、冻结玩法/RNG/Item/Reward/Benben 和生产 L1 均不变。
+- Gate A 冻结时留给 Gate B 的浏览器与资产证据，现由上方 #95–97 和 `src/assets/GATE_B_HANDOFF.md` 追踪。Gate A 三张 PNG 获准作为设计参考归档。生产用分层素材单独按 docs/22 §5 核查来源与权利；剩余正式美术仍待交付。
 
 Historical entry superseded：下方原 Desktop Presentation Redesign Implementation 的条件入口与早期 Design Freeze 记录只保留历史，不覆盖本轮窄幅冻结及上方唯一下一行动。
 
-原窄幅 Design Freeze 的条件入口已由上方 PR #93 证据及唯一下一行动取代；不得重新执行已完成的冻结，也不得把其完成误读为 Gate B 实施许可。Gate B 与最终 Stage 5 hands-on 产品重验仍为分别可拒绝的门禁，后续执行顺序遵循 docs/22 §8。
+原窄幅 Design Freeze 的条件入口已由上方 Gate A、Gate B 证据及唯一下一行动取代。最终 Stage 5 hands-on 产品重验仍按 docs/22 §8 单独执行。
 
 ### Historical — S5-09 Desktop Presentation Redesign Design Freeze 受控文档门禁
 
@@ -1224,7 +1245,7 @@ Historical entry superseded：上段 S4-09 closeout 当时的 S5-01 Design Revie
 把下面指令交给将在本机执行开发的 AI：
 
 ```text
-请读取 AGENTS、Specification、Protocol、Product Manager Operation Manual、最新 PROJECT_STATUS、docs/11、docs/19–22、docs/design-references/s5-09-gate-a/README.md 与 reference-manifest.json。Stage 0–4 FROZEN/PASS、S5-01–S5-08 历史工程 CLOSED；PR #90/G1–G9 技术证据保留，但最终 Stage 5 产品验收未通过，S5-09 NOT CLOSED，Stage 5 IN PROGRESS，Stage 6/7 LOCKED，不可 Formal Closeout 或打冻结标签。Elio 已 PASS Gate A 三屏视觉方向并确认公开设计归档权利；manifest 的三张精确参考只获设计归档批准，不是生产资产。PR #93 窄幅 controlled-overflow Design Freeze 已完成；按上方 VERIFIED/REPORTED 区分恢复 Git、CI、Reviewer 与 Recovery 证据，不重复冻结。本状态同步 PR 自身门禁未齐前只完成 status-only closeout。之后唯一下一行动为 Desktop Presentation Redesign Implementation, Gate B small playable production-L1 slice，但 Gate B has NOT started，必须等待 Elio 单独授权；不得自动实施、生成新美术或改变生产/Save/gameplay。几何复现命令 node docs/design-references/s5-09-gate-a/geometry.mjs；36+36 算术不替代 Gate B 浏览器证据。
+请读取 AGENTS、Specification、Protocol、Product Manager Operation Manual、最新 PROJECT_STATUS、docs/11、docs/19–22、Gate A reference-manifest.json、src/assets/GATE_B_HANDOFF.md 和已确认路线书。上方保留 PR #90/G1–G9 技术证据与原产品 FAILED 记录。Gate A 三屏方向和窄幅冻结已通过，归档 PNG 的批准范围为设计参考。Gate B 已经由 #95–97 完成工程集成，Elio 于 2026-12-06 明确授予产品 PASS。按上方 VERIFIED/REPORTED 区分证据，恢复 Gate B 稳定实现点和全部剩余交付。状态同步门禁通过后，唯一下一行动为 Gate B 后剩余 Desktop Presentation Redesign Implementation（docs/22 §8.4），由后续任务执行。最终 Stage 5 产品验收仍未通过，S5-09 NOT CLOSED，Stage 5 IN PROGRESS，Stage 6/7 LOCKED。保留 Save v4、冻结玩法和 FR-021 的独立精修义务。
 ```
 
 ## 阶段看板
@@ -1236,7 +1257,7 @@ Historical entry superseded：上段 S4-09 closeout 当时的 S5-01 Design Revie
 | 2 | State + Save | FROZEN / PASS（S2-01 至 S2-09） | Stage 1 FROZEN / PASS |
 | 3 | 四大道具 | FROZEN / PASS；annotated `stage-3-frozen` 已验证 | Stage 2 FROZEN / PASS |
 | 4 | 关卡/奖励/商店/笨笨 | FROZEN / PASS；annotated `stage-4-frozen` 已验证；S4-09 PASS/CLOSED；当时 Save v3 writer ACTIVE，现由 S5-04 的 v4 writer 接替 | Stage 3 FROZEN / PASS |
-| 5 | 表现层 | IN PROGRESS — S5-01 至 S5-08 历史工程 PASS / CLOSED；S5-09 技术证据保留，Elio 产品验收 FAILED，Formal Closeout BLOCKED；Save v4 ACTIVE | Stage 4 frozen 不变；Gate A visual PASS / 窄幅 Design FROZEN；Gate B 未开始，等待 Elio 单独授权 |
+| 5 | 表现层 | IN PROGRESS — S5-01 至 S5-08 历史工程 PASS / CLOSED；S5-09 NOT CLOSED，最终产品验收仍待通过，Formal Closeout BLOCKED；Save v4 ACTIVE | Gate A visual PASS / 窄幅 Design FROZEN；Gate B 工程集成完成 / Elio 产品 PASS；剩余重制见唯一下一行动 |
 | 6 | 皮肤框架/中英/移动端 | LOCKED | Stage 5 PASS |
 | 7 | RC/约 20 关/部署 | LOCKED | Stage 6 PASS |
 
@@ -1249,7 +1270,7 @@ Historical entry superseded：上段 S4-09 closeout 当时的 S5-01 Design Revie
 - Reward farming/反自动化继续保留于 Future Requirements Registry；在出现真实经济破坏证据前不提前实现复杂防刷系统。
 - 游戏正式名称与域名未定。
 - S5-03 四种 Shop Item 的当前 MVP 价格已冻结为 1/2/4/8 coin；其他未冻结的后续关卡平衡（例如 level-002+ 的 Reward/难度参数、障碍比例最终值）等待可玩原型数据；不得把已冻结的 `level-001` Reward 配置或 Benben global 阈值重新标为待定。
-- 当前视觉/音频已被 Elio 拒绝；新方向见批准路线书及 docs/21。高质量 AI 占位可用，但资产来源、许可证、署名和实际品质需后续审查；支出须先批准。当前自制合成音的技术/授权证据不代表产品音乐验收。
+- 原 Stage 5 视觉/音频拒绝记录见 docs/21。Gate B 产品 PASS 后，正式旗帜、公开标记、四种 Item 图标、真实舒适且获授权的音乐/音效与其他剩余交付依 docs/22 §§5–8 保留；FR-021 的同等级精修另行验收。高质量 AI 占位可用，资产来源、许可证、署名和实际品质须按交付审查；支出须事先批准。
 - 目标浏览器最低版本等待 Stage 0/6 兼容性审查。
 - 流程改进候选：现行“同一 Bug 两次修复未通过即 STOP”可能需要区分“未知根因下的连续试错”与“根因已明确的直接连锁修复”；在正式审查并修改 Protocol 前继续严格遵守现行规则，本次不修改 Protocol。
 
