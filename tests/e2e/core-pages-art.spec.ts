@@ -56,6 +56,11 @@ test('1366×768 production Home, Levels and Game use separate artwork and preser
   expect(levelPosition.center).toBeGreaterThan(500);
   expect(levelPosition.center).toBeLessThan(755);
   expect(levelPosition.top).toBeGreaterThan(435);
+  const numeralStroke = await actualLevels.locator('.core-level-name').evaluate((node) => {
+    const style = getComputedStyle(node);
+    return { color: style.webkitTextStrokeColor, width: style.webkitTextStrokeWidth };
+  });
+  expect(numeralStroke).toEqual({ color: 'rgb(41, 67, 16)', width: '2px' });
   expect(await page.evaluate(() => localStorage.getItem('minepilot:persistence:head'))).toBeNull();
   await page.screenshot({ path: info.outputPath('slice-1-levels-1366x768.png') });
 

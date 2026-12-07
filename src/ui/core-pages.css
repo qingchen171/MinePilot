@@ -409,7 +409,8 @@ html[data-page="levels"] #page [data-level-id]:disabled {
 }
 html[data-page="levels"] #page [data-level-id]:disabled::after { display: none; }
 
-.core-level-name { color: #fff3b1; text-shadow: 0 3px #3e4c16; }
+.core-level-name { color: #fff3b1; -webkit-text-stroke: 2px #294310;
+  paint-order: stroke fill; text-shadow: 0 3px #3e4c16; }
 
 .core-level-access,
 .core-level-stop > span {
