@@ -134,17 +134,21 @@ function renderLevels(page: HTMLElement, levels: readonly LevelListProjectionInp
     const action = el('span', entry.access === 'available'
       ? (entry.current ? 'nav.continue' : 'nav.start') : LEVEL_ACCESS_COPY[entry.access]);
     action.className = 'core-level-access';
-    control.setAttribute('aria-label', semanticCopy('level.map-name', { number: entry.order + 1 }));
+    const accessibleLevel = document.createElement('span');
+    accessibleLevel.className = 'sr-only';
+    accessibleLevel.id = `core-level-name-${entry.order}`;
+    accessibleLevel.textContent = semanticCopy('level.map-name', { number: entry.order + 1 });
+    label.setAttribute('aria-hidden', 'true');
     action.id = `core-level-access-${entry.order}`;
-    control.append(label, action);
+    control.setAttribute('aria-labelledby', `${action.id} ${accessibleLevel.id}`);
+    control.append(label, action, accessibleLevel);
     control.addEventListener('keydown', (event) => { if (event.repeat) event.preventDefault(); });
     control.addEventListener('click', () => actions.selectLevel(entry.levelId));
     stop.append(control);
-    control.setAttribute('aria-describedby', action.id);
     if (entry.current && entry.access !== 'available') {
       const current = el('span', 'nav.current');
       current.id = `core-level-current-${entry.order}`;
-      control.setAttribute('aria-describedby', `${action.id} ${current.id}`);
+      control.setAttribute('aria-describedby', current.id);
       stop.append(current);
     }
     trail.append(stop);

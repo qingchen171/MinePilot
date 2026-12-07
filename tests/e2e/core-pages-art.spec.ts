@@ -51,6 +51,7 @@ test('1366×768 production Home, Levels and Game use separate artwork and preser
   const actualLevels = page.locator('[data-level-id]');
   await expect(actualLevels).toHaveCount(1);
   await expect(actualLevels).toHaveAttribute('data-level-id', 'level-001');
+  await expect(actualLevels).toHaveAccessibleName('Start level Level 1');
   const levelPosition = await position(actualLevels);
   expect(levelPosition.center).toBeGreaterThan(500);
   expect(levelPosition.center).toBeLessThan(755);
@@ -70,6 +71,10 @@ test('1366×768 production Home, Levels and Game use separate artwork and preser
 
   const head = () => page.evaluate(() => JSON.parse(localStorage.getItem('minepilot:persistence:head')!).revision as number);
   const before = await head();
+  await page.locator('#navigation [data-action="route-levels"]').click();
+  await expect(actualLevels).toHaveAccessibleName('Continue Level 1');
+  await actualLevels.click();
+  expect(await head()).toBe(before);
   await page.reload();
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await expect(page.locator('[data-cell-index="40"]')).toHaveAttribute('data-character', 'true');

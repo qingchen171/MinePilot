@@ -30,29 +30,36 @@ export async function expectBoardArtwork(page: Page, art: keyof typeof BOXES,
       const scaleX = scratch.width / canvas.width, scaleY = scratch.height / canvas.height;
       const expectedCanvas = document.createElement('canvas');
       const expectedContext = expectedCanvas.getContext('2d')!;
+      // Phaser's backing surface and a CSS-resolution screenshot round fractional pixels independently.
+      // Hold the entire template to one alignment within the contract's 1 CSS px tolerance.
+      const phases = [0, -.5, .5, -1, 1];
       const matchesArtwork = (index: number) => {
         const rect = document.querySelector(`[data-cell-index="${index}"]`)!.getBoundingClientRect();
         const markerScale = Math.min(rect.width * box.width / sprite.width, rect.height * box.height / sprite.height);
         const markerWidth = sprite.width * markerScale * scaleX, markerHeight = sprite.height * markerScale * scaleY;
         const left = (rect.left - canvas.left + rect.width * box.centerX) * scaleX - markerWidth / 2;
         const top = (rect.top - canvas.top + rect.height * box.centerY) * scaleY - markerHeight / 2;
-        const x = Math.floor(left), y = Math.floor(top);
-        const width = expectedCanvas.width = Math.ceil(left + markerWidth) - x;
-        const height = expectedCanvas.height = Math.ceil(top + markerHeight) - y;
-        expectedContext.drawImage(sprite, left - x, top - y, markerWidth, markerHeight);
-        const expected = expectedContext.getImageData(0, 0, width, height).data;
-        const actual = context.getImageData(x, y, width, height).data;
-        // CSS zoom resamples edge pixels. Compare opaque interior pixels with generous color tolerance.
-        const opaque = (offset: number) => expected[offset + 3]! >= 250;
-        let samples = 0, matching = 0;
-        for (let row = 1; row < height - 1; row++) for (let col = 1; col < width - 1; col++) {
-          const i = (row * width + col) * 4;
-          if (![i, i - 4, i + 4, i - width * 4, i + width * 4].every(opaque)) continue;
-          samples++;
-          if ([0, 1, 2].every((channel) => Math.abs(expected[i + channel]! - actual[i + channel]!) < 48))
-            matching++;
-        }
-        return samples >= 12 && matching / samples >= .57;
+        const matchesAt = (phaseX: number, phaseY: number) => {
+          const alignedLeft = left + phaseX * scaleX, alignedTop = top + phaseY * scaleY;
+          const x = Math.floor(alignedLeft), y = Math.floor(alignedTop);
+          const width = expectedCanvas.width = Math.ceil(alignedLeft + markerWidth) - x;
+          const height = expectedCanvas.height = Math.ceil(alignedTop + markerHeight) - y;
+          expectedContext.drawImage(sprite, alignedLeft - x, alignedTop - y, markerWidth, markerHeight);
+          const expected = expectedContext.getImageData(0, 0, width, height).data;
+          const actual = context.getImageData(x, y, width, height).data;
+          // CSS zoom resamples edge pixels. Compare opaque interior pixels with the existing color tolerance.
+          const opaque = (offset: number) => expected[offset + 3]! >= 250;
+          let samples = 0, matching = 0;
+          for (let row = 1; row < height - 1; row++) for (let col = 1; col < width - 1; col++) {
+            const i = (row * width + col) * 4;
+            if (![i, i - 4, i + 4, i - width * 4, i + width * 4].every(opaque)) continue;
+            samples++;
+            if ([0, 1, 2].every((channel) => Math.abs(expected[i + channel]! - actual[i + channel]!) < 48))
+              matching++;
+          }
+          return samples >= 12 && matching / samples >= .57;
+        };
+        return phases.some((phaseX) => phases.some((phaseY) => matchesAt(phaseX, phaseY)));
       };
       const result = { targets: targets.map(matchesArtwork), controls: controls.map(matchesArtwork) };
       sprite.close();
