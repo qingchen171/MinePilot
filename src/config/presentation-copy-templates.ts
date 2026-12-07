@@ -11,7 +11,7 @@ export const PRESENTATION_TEMPLATES = Object.freeze({
   'shop.balance-sentence': 'Coins: {coins}.',
   'shop.offer-single': '{item}: {price} coin. Owned: {owned}.',
   'shop.offer-plural': '{item}: {price} coins. Owned: {owned}.',
-  'level.entry': '{levelId} — {access}.',
+  'level.map-name': 'Level {number}',
   'level.current': 'Current attempt: {levelId}.',
   'level.confirm-target': 'Selected level: {levelId}.',
   'game.item-status': '{item} — {resource}. Uses remaining: {uses}.',

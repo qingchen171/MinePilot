@@ -1,0 +1,168 @@
+{
+  "scope": "S5-09 Desktop Presentation Redesign Implementation, Slice 1",
+  "date": "2026-12-07",
+  "provider": "OpenAI built-in image generation",
+  "modelVersion": "Not disclosed in the tool response",
+  "creator": "AI-generated for MinePilot. Original separate outputs are preserved locally. Export crops, downsampling and encodes are recorded per asset.",
+  "rights": {
+    "input": "MinePilot's archived Gate A compositions are used solely as art direction. Elio represented rights to use the underlying references. No archive image is a runtime layer.",
+    "output": "OpenAI Terms of Use, Content, recognizes user ownership of Output as between user and provider, to the extent permitted by applicable law. Repo/build redistribution, commercial use and adaptation are based on that ownership; no additional stock or third-party file is included. No exclusivity or independent title certification is asserted.",
+    "url": "https://openai.com/policies/terms-of-use/",
+    "termsEffective": "2026-01-01",
+    "checked": "2026-12-07",
+    "attribution": "Tool and AI origins disclosed here. No separate attribution requirement identified for this Output under the cited ownership clause."
+  },
+  "expenditure": {
+    "newPurchases": 0,
+    "paidApiInvocations": 0,
+    "builtinAccountMetering": "Not exposed"
+  },
+  "sources": {
+    "world": {
+      "sourceFile": "exec-248e590e-d6a1-41ba-b763-3c826bfd6ab7.png",
+      "sourceSha256": "e8055f21d9543406bf87e7d022219e2353f1f63dab35877024a9ecfb53653007",
+      "referencePath": "docs/design-references/s5-09-gate-a/home-1366x768.png",
+      "referenceSha256": "ce5ac21729b557ae1961544ef31c310201c4155ce3b996aba2ecd5b9c76707c0",
+      "prompt": "Use case: stylized-concept. MinePilot ORIGINAL production landscape backdrop, zero text or UI, widescreen 16:9. Bright handcrafted 3D casual adventure world, sunlit floating islands with warm sandstone cliff strata, lush green rounded leaves, tiny cream daisies, teal waterfalls and clear saturated blue sky. Match the attached Home design reference's world/material/light only. Remove all text, logos, characters, signs, buttons, numbers, and currency. The lower left has a broad foreground grassy landing with a flat clean portion for an independently overlaid tiger kitten. At center-right a curved cobblestone route starts on the near island and climbs toward a smaller distant island across a small wooden rope bridge; castle spires and a tiny orange dirigible in the distance. Bright high sky in upper center with enough room for separate HTML heading. No signs/posts with words, no game board, no composition borders. Painterly soft depth in distance, very crisp warm game-ready foliage and stone in foreground, a generous band of sunny cyan sky. Single wide opaque background illustration."
+    },
+    "hero": {
+      "sourceFile": "exec-088390f2-cbae-4643-a2b7-d6dcc826f0ce.png",
+      "sourceSha256": "dd553d81cf70875a40997b8bfdc64ad976b5de5fb33659b9b46b7883c6c1cd2e",
+      "referencePath": "docs/design-references/s5-09-gate-a/home-1366x768.png",
+      "referenceSha256": "ce5ac21729b557ae1961544ef31c310201c4155ce3b996aba2ecd5b9c76707c0",
+      "prompt": "Use case: identity-preserve. Transparent foreground character layer for Home, isolated single complete full-body explorer matching the attached approved MinePilot Home character identity: adorable round orange and cream kitten, giant warm amber brown eyes, orange miner helmet and circular amber lamp, red neck scarf, brown leather straps/backpack, small rock pick in left hand and waving right paw. Grounded stance with both entire white paw feet readable, fluffy striped tail, friendly smile, faces slightly to the right. Plush toy quality hand-painted stylized 3D with individual soft fur detail and crafted leather. Sun upper left, no ground plane, no vignette, no text, no other props or background, true transparent outside only. Character fills most of square without cropping any extremities; full figure."
+    },
+    "sprites": {
+      "sourceFile": "exec-9de5ffbd-cdf4-454a-8b69-4e1be92183ef.png",
+      "sourceSha256": "e6a6ad872a1a298c55ba9fab650240f9db1f0dfa69763ed480856eb2d17a0929",
+      "referencePath": "docs/design-references/s5-09-gate-a/game-1366x768.png",
+      "referenceSha256": "393fd00202fa62871e2deebe882a8f3a081240ac59774939832be2e9e4ceccd6",
+      "prompt": "Use case: product-mockup. Single transparent production sprite atlas of EIGHT distinct game objects. EXACTLY TWO ROWS OF FOUR evenly spaced, each object well inside its own quarter-width half-height cell with clear generous transparent margin and ZERO overlaps; opaque crisp silhouettes; no text, no numbers, no backdrop nor common panel. Top row left to right: (1) head-on honey-gold brass lantern with bright yellow glow confined to the lantern glass (Detection), (2) chunky cute sky-blue toy airplane with bright red nose and wings and gold propeller (Airplane), (3) thick coral-pink enamel heart edged in gold, pearl sheen (Revive), (4) emerald jeweled four-leaf clover softly outlined in gold (Lucky). Bottom row left to right: (5) bright RED right-facing triangular flag on a compact GOLD pole with sturdy gold base, red predominantly in upper right, (6) cute charcoal/navy round cartoon revealed mine with several blunt spikes and small coral cap, (7) single rounded faceted grey-lavender boulder, clear chunky highlight, (8) one four-toed warm brown recessed pawprint, tan-lit edge, NO tile/background. All objects designed for compelling clear silhouettes at small sizes, polished, plump rounded sculpted geometry, dimensional rim lighting, warm upper-left lighting. Reference Game screenshot for materials and red flag/Item identity ONLY. There must be nothing outside each object. True alpha background. 2:1 landscape sheet, symmetrical alignment across columns and rows."
+    }
+  },
+  "assets": [
+    {
+      "path": "src/assets/core-pages/world.webp",
+      "source": "world",
+      "sha256": "ba1acd91e56a67535d151cab20d9f8cd0859c02213308ff497026fe40aaa37de",
+      "width": 1672,
+      "height": 941,
+      "alpha": false,
+      "bytes": 323748,
+      "rgbaDecodedBytes": 6293408,
+      "export": "Original 1672×941, re-encoded as WebP; no baked copy or controls.",
+      "usage": "Home and Levels scenery; islands and route are decorative; only DOM buttons are interactive."
+    },
+    {
+      "path": "src/assets/core-pages/world-1024.webp",
+      "source": "world",
+      "sha256": "3c4ae30f8ab91fdd3424fb2abfd29f511739bdc397e5b13ea0a72832752c2450",
+      "width": 1024,
+      "height": 576,
+      "alpha": false,
+      "bytes": 153548,
+      "rgbaDecodedBytes": 2359296,
+      "export": "Lanczos downsample and WebP encode.",
+      "usage": "Same Home and Levels scenery for smaller CSS widths at normal pixel density."
+    },
+    {
+      "path": "src/assets/core-pages/explorer.webp",
+      "source": "hero",
+      "sha256": "ca6be7ccc2b5ca0406d4608ec93ae6ba6db1dec3f3b5cc97864632bdf2bea31e",
+      "width": 702,
+      "height": 768,
+      "alpha": true,
+      "bytes": 166644,
+      "rgbaDecodedBytes": 2156544,
+      "export": "Crop excess exterior alpha with six source pixels of guard where available, Lanczos downsample and WebP encode; preserves alpha and whole body.",
+      "usage": "Non-interactive Home and Levels foreground explorer. Existing Game atlas is separate."
+    },
+    {
+      "path": "src/assets/core-pages/detection.png",
+      "source": "sprites",
+      "sha256": "1c0b50e7f944aa75f32aa875f0dccdcbf255647d573bb5601695204f0bd8fbc9",
+      "width": 128,
+      "height": 128,
+      "alpha": true,
+      "bytes": 23371,
+      "rgbaDecodedBytes": 65536,
+      "export": "Crop atlas cell 1,1 around its alpha silhouette with four source pixels of padding, preserve aspect and alpha, center into 128px square.",
+      "usage": "Game Item card (detection); the existing public presentation facts control its styling and actionable state."
+    },
+    {
+      "path": "src/assets/core-pages/airplane.png",
+      "source": "sprites",
+      "sha256": "93988e3aff1b74714ababc5a927dbe917c54f5f205de3a4e1158817299eda09f",
+      "width": 128,
+      "height": 128,
+      "alpha": true,
+      "bytes": 24307,
+      "rgbaDecodedBytes": 65536,
+      "export": "Crop atlas cell 2,1 around its alpha silhouette with four source pixels of padding, preserve aspect and alpha, center into 128px square.",
+      "usage": "Game Item card (airplane); the existing public presentation facts control its styling and actionable state."
+    },
+    {
+      "path": "src/assets/core-pages/revive.png",
+      "source": "sprites",
+      "sha256": "c5f8f37752a7c6af95d45534528815c0bd30673143f707a5701d64d64bea4125",
+      "width": 128,
+      "height": 128,
+      "alpha": true,
+      "bytes": 24749,
+      "rgbaDecodedBytes": 65536,
+      "export": "Crop atlas cell 3,1 around its alpha silhouette with four source pixels of padding, preserve aspect and alpha, center into 128px square.",
+      "usage": "Game Item card (revive); the existing public presentation facts control its styling and actionable state."
+    },
+    {
+      "path": "src/assets/core-pages/lucky.png",
+      "source": "sprites",
+      "sha256": "cabff04bdcd61c63acbb5c089829c67d5b4a2862138b023c8cd9596330179084",
+      "width": 128,
+      "height": 128,
+      "alpha": true,
+      "bytes": 31119,
+      "rgbaDecodedBytes": 65536,
+      "export": "Crop atlas cell 4,1 around its alpha silhouette with four source pixels of padding, preserve aspect and alpha, center into 128px square.",
+      "usage": "Game Item card (lucky); the existing public presentation facts control its styling and actionable state."
+    },
+    {
+      "path": "src/assets/core-pages/flag.png",
+      "source": "sprites",
+      "sha256": "7b9faa59dd5e09b59040da08d7dd39a029cb3bad8a94f7f3c169ae0b98e97d57",
+      "width": 79,
+      "height": 96,
+      "alpha": true,
+      "bytes": 9380,
+      "rgbaDecodedBytes": 30336,
+      "export": "Crop atlas cell 1,2 around its alpha silhouette with four source pixels of padding; preserve the taller aspect ratio and resize to a maximum edge of 96px.",
+      "usage": "Board public flag presentation only."
+    },
+    {
+      "path": "src/assets/core-pages/mine.png",
+      "source": "sprites",
+      "sha256": "3e3dcf88e5f395d6433ce93db080c34e8b3a489e8ea97be315b02b98b2eb46cb",
+      "width": 96,
+      "height": 96,
+      "alpha": true,
+      "bytes": 14954,
+      "rgbaDecodedBytes": 36864,
+      "export": "Crop atlas cell 2,2 around its alpha silhouette with four source pixels of padding, preserve aspect and alpha, center into 96px square.",
+      "usage": "Board public mine presentation only."
+    },
+    {
+      "path": "src/assets/core-pages/obstacle.png",
+      "source": "sprites",
+      "sha256": "526bbeed08e5c0c3bdd104695e63d4720c52a6fadbe4f25760de9900493e38cf",
+      "width": 96,
+      "height": 96,
+      "alpha": true,
+      "bytes": 15346,
+      "rgbaDecodedBytes": 36864,
+      "export": "Crop atlas cell 3,2 around its alpha silhouette with four source pixels of padding, preserve aspect and alpha, center into 96px square.",
+      "usage": "Board public obstacle presentation only."
+    }
+  ],
+  "performance": "Home and Levels share one responsive backdrop and foreground; Game does not request them. The seven small RGBA exports are individually cacheable. Existing Game textures and frame registrations are untouched. Totals below include both alternative backdrop sizes.",
+  "totalBytes": 787166,
+  "totalRgbaDecodedBytes": 11175456
+}

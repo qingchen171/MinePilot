@@ -1,0 +1,71 @@
+import { expect, test } from '@playwright/test';
+
+test('1366×768 production Home, Levels and Game use separate artwork and preserve a real Attempt', async ({ page }, info) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  const imageFailures: string[] = [];
+  page.on('requestfailed', (request) => {
+    if (request.resourceType() === 'image') imageFailures.push(request.url());
+  });
+  page.on('response', (response) => {
+    if (response.status() >= 400 && response.request().resourceType() === 'image') imageFailures.push(response.url());
+  });
+  await page.goto('/');
+  const landingArt = await page.locator('main').evaluate(async (main) => {
+    const style = getComputedStyle(main).backgroundImage;
+    const foreground = getComputedStyle(main, '::before').backgroundImage;
+    const urls = [style, foreground].map((rule) => rule.match(/url\("([^"]+)"\)/)?.[1]);
+    return Promise.all(urls.map(async (url) => {
+      if (!url) return 0;
+      const image = new Image(); image.src = url;
+      await image.decode();
+      return image.naturalWidth;
+    }));
+  });
+  expect(landingArt).toEqual([1672, 702]);
+  await expect(page.getByRole('heading', { name: 'Home', exact: true })).toBeVisible();
+  await page.screenshot({ path: info.outputPath('slice-1-home-1366x768.png') });
+
+  await page.locator('#page [data-action="route-levels"]').click();
+  await expect(page.getByRole('heading', { name: 'Levels', exact: true })).toBeVisible();
+  const actualLevels = page.locator('[data-level-id]');
+  await expect(actualLevels).toHaveCount(1);
+  await expect(actualLevels).toHaveAttribute('data-level-id', 'level-001');
+  expect(await page.evaluate(() => localStorage.getItem('minepilot:persistence:head'))).toBeNull();
+  await page.screenshot({ path: info.outputPath('slice-1-levels-1366x768.png') });
+
+  await actualLevels.click();
+  await expect(page.locator('[data-cell-index]')).toHaveCount(81);
+  await page.locator('[data-cell-index="40"]').click(); // Production L1 first step is safe.
+  await page.locator('[data-cell-index="13"]').click({ button: 'right' });
+  await expect(page.locator('[data-cell-index="40"]')).toHaveAttribute('data-character', 'true');
+  await expect(page.locator('[data-cell-index="13"]')).toHaveAttribute('data-appearance', 'flagged');
+  await expect.poll(() => page.locator('.game-item-art').evaluateAll((images) =>
+    images.length === 4 && images.every((image) => (image as HTMLImageElement).naturalWidth > 0))).toBe(true);
+  await page.screenshot({ path: info.outputPath('slice-1-game-1366x768.png') });
+
+  const head = () => page.evaluate(() => JSON.parse(localStorage.getItem('minepilot:persistence:head')!).revision as number);
+  const before = await head();
+  await page.reload();
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await expect(page.locator('[data-cell-index="40"]')).toHaveAttribute('data-character', 'true');
+  await expect(page.locator('[data-cell-index="13"]')).toHaveAttribute('data-appearance', 'flagged');
+  expect(await head()).toBe(before);
+  await page.locator('[data-cell-index="14"]').click({ button: 'right' });
+  await expect(page.locator('[data-cell-index="14"]')).toHaveAttribute('data-appearance', 'flagged');
+  expect(await head()).toBe(before + 1);
+  expect(imageFailures).toEqual([]);
+});
+
+test('missing presentation artwork leaves readable native controls and legal actions', async ({ page }) => {
+  await page.route(/\/core-pages\/(?:world|explorer|detection|flag)[^/]*\.(?:webp|png)$/, (route) => route.abort());
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Home', exact: true })).toBeVisible();
+  await page.locator('#page [data-action="route-levels"]').click();
+  await page.locator('[data-level-id="level-001"]').click();
+  await expect(page.locator('.item-detection .game-item-art')).toBeHidden();
+  await expect(page.locator('.item-detection')).toContainText('Detection');
+  await page.locator('[data-cell-index="40"]').click();
+  await page.locator('[data-cell-index="13"]').click({ button: 'right' });
+  await expect(page.locator('[data-cell-index="13"]')).toHaveAttribute('data-appearance', 'flagged');
+  await expect(page.locator('[data-cell-index="13"]')).toHaveAccessibleName(/Flagged cell/i);
+});

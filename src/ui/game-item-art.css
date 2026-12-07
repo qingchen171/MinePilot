@@ -1,0 +1,36 @@
+.game-item-card {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.game-item-art {
+  display: block;
+  width: min(100%, 53px);
+  aspect-ratio: 1;
+  object-fit: contain;
+  justify-self: center;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 2px #63351965);
+}
+
+.game-item-art[hidden] { display: none; }
+
+.game-item-card:is([data-item-state='unavailable'], [data-item-state='spent']) .game-item-art {
+  filter: grayscale(.8) drop-shadow(0 2px 2px #3e33284d);
+  opacity: .78;
+}
+
+.game-item-card[data-item-state='available'] .game-item-state { color: #215319; }
+.game-item-state { font-weight: 750; }
+
+.game-item-card .game-item-temporary {
+  background: #704626;
+  border-radius: 5px;
+  padding: 2px 4px;
+  color: #fff6d7;
+}
+
+.game-item-card[data-temporary-state='consumed'] .game-item-temporary { background: #524b50; }

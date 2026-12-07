@@ -237,7 +237,8 @@ if (shopPanel !== null && navigationPanel !== null && pagePanel !== null &&
     document.documentElement.dataset.page = route;
     if (lastRoute !== null && route !== lastRoute) {
       invalidateEffects();
-      if (message === null && status) status.textContent = presentationCopy('game.ready');
+      if (message === null && status) status.textContent = route === 'home' || route === 'levels'
+        ? '' : presentationCopy('game.ready');
     }
     lastRoute = route;
     if (current.status === 'recovery') { invalidateEffects(); audio.setRecovery(true); }
@@ -380,7 +381,7 @@ phaserGame = new Phaser.Game({
       document.documentElement.dataset.phaserVersion = Phaser.VERSION;
       if (status) {
         if (status.textContent === presentationCopy('status.loading')) status.textContent = presentationRoot === null
-          ? presentationCopy('status.unavailable') : presentationCopy('game.ready');
+          ? presentationCopy('status.unavailable') : '';
       }
     },
   },
