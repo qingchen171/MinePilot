@@ -146,7 +146,8 @@
       "bytes": 8975,
       "rgbaDecodedBytes": 41500,
       "export": "Rasterize the original 166×250 SVG in Chromium at half scale and export a transparent sRGB PNG.",
-      "usage": "Board public flag presentation only, fitted to the same protected upper-right box. Taller drawing with a dimensional red pennant, pale seam, dark edging and contrasting gold finial, pole and base."
+      "usage": "Board public flag presentation only, fitted to the same protected upper-right box. Taller drawing with a dimensional red pennant, pale seam, dark edging and contrasting gold finial, pole and base.",
+      "readabilityEvidence": "Compiled Chromium canvas: compared the same cell before and after Flag. With RGB channel delta >=32, the 1366x768 visible footprint grew from 16x20 to 16x26 CSS pixels and the 1024x768 footprint from 14x18 to 14x22. The artifact stays in the docs/22 protected box; the automated check also verifies an unaffected neighboring cell."
     },
     {
       "path": "src/assets/core-pages/mine.png",
