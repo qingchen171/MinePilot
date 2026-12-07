@@ -10,6 +10,7 @@ import { mapStage4RuntimeToSaveV4 } from '../../src/core/persistence/stage4-runt
 import { validateSaveDocumentV4 } from '../../src/core/persistence/save-v4';
 import { commitSnapshot } from '../../src/systems/persistence/crash-safe-snapshot-store';
 import { MemoryStorage } from '../helpers/memory-storage';
+import { expectBoardArtwork } from '../helpers/board-art-pixels';
 
 const base = PRODUCTION_LEVEL_CATALOG.levels[0]!;
 const madeCatalog = createLevelCatalog([base,
@@ -113,6 +114,7 @@ test('controlled L2/L3 catalog is shared by selection and guarded browser execut
   await page.locator('[data-level-id="level-003"]').click();
   await expect(page.getByRole('heading', { name: 'Game' })).toBeVisible();
   await expect(page.locator('[data-appearance="obstacle"]')).toHaveCount(1);
+  await expectBoardArtwork(page, 'obstacle', [0], [1]);
   await expect(page.locator('.game-detail')).toContainText('Choose a cell, then use Flag');
   await page.locator('[data-game-action="toggle-help"]').click();
   await expect(page.locator('.game-detail')).toContainText('Obstacles cannot be entered');

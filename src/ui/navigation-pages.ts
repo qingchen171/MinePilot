@@ -2,6 +2,7 @@ import { presentationCopy, type PresentationCopyKey } from '../config/presentati
 import { semanticCopy } from './semantic-copy';
 import type { LevelListProjectionInput } from './level-list-projection';
 import type { PresentationViewModel } from './presentation-projection';
+import './core-pages.css';
 
 export type PublicPage = 'home' | 'levels' | 'game' | 'shop' | 'settings' | 'feedback' | 'recovery';
 export interface NavigationPageActions {
@@ -14,6 +15,10 @@ export interface NavigationPageActions {
   setSetting(key: 'musicEnabled' | 'soundEffectsEnabled', enabled: boolean): void;
   reload(): void;
 }
+type Replacement = {
+  readonly target: string;
+  readonly phase: 'confirm' | 'first-retry' | 'second-retry';
+};
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, key: PresentationCopyKey): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag);
@@ -33,11 +38,87 @@ const ROUTES: readonly { readonly page: PublicPage; readonly key: PresentationCo
   { page: 'game', key: 'nav.game' }, { page: 'shop', key: 'nav.shop' },
   { page: 'settings', key: 'nav.settings' }, { page: 'feedback', key: 'nav.feedback' },
 ];
+const LEVEL_ACCESS_COPY = {
+  locked: 'nav.locked', available: 'nav.available', completed: 'nav.completed',
+} as const;
+
+function renderHome(page: HTMLElement, view: PresentationViewModel, actions: NavigationPageActions): void {
+  const camp = document.createElement('div');
+  camp.className = 'core-home-camp';
+  const account = document.createElement('div');
+  account.className = 'core-account';
+  account.append(el('h3', 'home.account'));
+  const coins = document.createElement('p');
+  coins.textContent = semanticCopy('shop.balance-sentence', { coins: view.account.coins });
+  account.append(coins);
+
+  const choices = document.createElement('div');
+  choices.className = 'core-home-choices';
+  const levels = button(view.attempt ? 'nav.levels' : 'nav.select', () => actions.navigate('levels'), 'route-levels');
+  if (view.attempt) {
+    const resume = button('nav.continue', () => actions.navigate('game'), 'continue');
+    resume.className = 'core-launch';
+    choices.append(resume);
+  } else {
+    levels.className = 'core-launch';
+  }
+  choices.append(levels);
+  camp.append(account, el('p', view.attempt ? 'home.attempt' : 'home.no-attempt'), choices);
+  page.append(camp);
+}
+
+function renderLevels(page: HTMLElement, levels: readonly LevelListProjectionInput[],
+  confirmation: Replacement | null, actions: NavigationPageActions): void {
+  if (confirmation !== null) {
+    const panel = document.createElement('div');
+    panel.className = 'core-replacement';
+    if (confirmation.phase === 'confirm') {
+      const target = document.createElement('p');
+      target.textContent = semanticCopy('level.confirm-target', { levelId: confirmation.target });
+      panel.append(el('p', 'nav.confirm-replace'), target,
+        button('nav.confirm', actions.confirmReplacement, 'confirm-replacement'));
+    } else {
+      panel.append(button('action.retry', actions.retryReplacement, 'retry-replacement'));
+    }
+    panel.append(button('nav.cancel', actions.cancelReplacement, 'cancel-replacement'));
+    page.append(panel);
+    return;
+  }
+
+  const trail = document.createElement('ul');
+  trail.className = 'core-level-trail';
+  for (const entry of levels) {
+    const stop = document.createElement('li');
+    stop.className = 'core-level-stop';
+    const control = document.createElement('button');
+    control.type = 'button';
+    control.dataset.levelId = entry.levelId;
+    control.dataset.access = entry.access;
+    control.disabled = entry.access === 'locked';
+    const label = document.createElement('span');
+    label.className = 'core-level-name';
+    label.textContent = semanticCopy('level.map-name', { number: entry.order + 1 });
+    const access = el('span', LEVEL_ACCESS_COPY[entry.access]);
+    access.className = 'core-level-access';
+    control.append(label, access);
+    control.addEventListener('keydown', (event) => { if (event.repeat) event.preventDefault(); });
+    control.addEventListener('click', () => actions.selectLevel(entry.levelId));
+    stop.append(control);
+    if (entry.current) {
+      const current = el('span', 'nav.current');
+      current.id = `core-level-current-${entry.order}`;
+      control.setAttribute('aria-describedby', current.id);
+      stop.append(current);
+    }
+    trail.append(stop);
+  }
+  page.append(trail);
+}
 
 /** DOM-only, disposable view. All route and mutation decisions are supplied by the application root. */
 export function renderNavigationPages(nav: HTMLElement, page: HTMLElement, route: PublicPage,
   view: PresentationViewModel | null, levels: readonly LevelListProjectionInput[] | null,
-  confirmation: { readonly target: string; readonly phase: string } | null,
+  confirmation: Replacement | null,
   actions: NavigationPageActions, message: PresentationCopyKey | null = null, reloadRequired = false): void {
   const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   const previous = active?.dataset.action;
@@ -68,34 +149,9 @@ export function renderNavigationPages(nav: HTMLElement, page: HTMLElement, route
     page.append(button('action.reload', actions.reload, 'reload'));
     page.append(button('nav.feedback', () => actions.navigate('feedback'), 'route-feedback'));
   } else if (route === 'home' && view) {
-    page.append(el('h3', 'home.account'));
-    const coins = document.createElement('p');
-    coins.textContent = semanticCopy('shop.balance-sentence', { coins: view.account.coins });
-    page.append(coins);
-    page.append(el('p', view.attempt ? 'home.attempt' : 'home.no-attempt'));
-    if (view.attempt) page.append(button('nav.continue', () => actions.navigate('game'), 'continue'));
-    page.append(button('nav.levels', () => actions.navigate('levels'), 'route-levels'));
+    renderHome(page, view, actions);
   } else if (route === 'levels' && view) {
-    if (confirmation?.phase === 'confirm') {
-      page.append(el('p', 'nav.confirm-replace'));
-      const target = document.createElement('p'); target.textContent = semanticCopy('level.confirm-target',
-        { levelId: confirmation.target }); page.append(target);
-      page.append(button('nav.confirm', actions.confirmReplacement, 'confirm-replacement'));
-      page.append(button('nav.cancel', actions.cancelReplacement, 'cancel-replacement'));
-    } else if (confirmation?.phase === 'first-retry' || confirmation?.phase === 'second-retry') {
-      page.append(button('action.retry', actions.retryReplacement, 'retry-replacement'));
-      page.append(button('nav.cancel', actions.cancelReplacement, 'cancel-replacement'));
-    } else for (const entry of levels ?? []) {
-      const row = document.createElement('div');
-      const control = document.createElement('button');
-      control.type = 'button'; control.dataset.levelId = entry.levelId;
-      control.textContent = semanticCopy('level.entry', { levelId: entry.levelId, access: entry.access });
-      control.disabled = entry.access === 'locked';
-      control.addEventListener('click', () => actions.selectLevel(entry.levelId));
-      row.append(control);
-      if (entry.current) row.append(el('span', 'nav.current'));
-      page.append(row);
-    }
+    renderLevels(page, levels ?? [], confirmation, actions);
   } else if (route === 'game' && view) {
     page.append(el('p', 'game.ready'));
     if (view.attempt) {

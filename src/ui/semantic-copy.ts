@@ -15,7 +15,7 @@ type Params = {
   'shop.balance-sentence': { coins: number };
   'shop.offer-single': { item: Item; price: number; owned: number };
   'shop.offer-plural': { item: Item; price: number; owned: number };
-  'level.entry': { levelId: string; access: 'locked' | 'completed' | 'available' };
+  'level.map-name': { number: number };
   'level.current': { levelId: string };
   'level.confirm-target': { levelId: string };
   'game.item-status': { item: Item; resource: 'temporary' | 'account' | 'none'; uses: number };
@@ -40,7 +40,6 @@ const CELL_NAMES = Object.freeze({ unknown: 'game.cell.unknown', flagged: 'game.
   'revealed-mine': 'game.cell.revealed-mine' } as const);
 const RESOURCE_NAMES = Object.freeze({ temporary: 'game.item.resource.temporary',
   account: 'game.item.resource.account', none: 'game.item.resource.none' } as const);
-const ACCESS_NAMES = Object.freeze({ locked: 'nav.locked', completed: 'nav.completed', available: 'nav.available' } as const);
 const invalid = () => presentationCopy('error.technical');
 const isCount = (value: unknown) => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
 const isLevel = (value: unknown) => typeof value === 'string' && /^[A-Za-z0-9_-]{1,100}$/.test(value);
@@ -61,8 +60,6 @@ export function semanticCopy<K extends SemanticCopyKey>(key: K, params: Params[K
       replacements[name] = presentationCopy(CELL_NAMES[value as Cell]);
     } else if (name === 'resource' && typeof value === 'string' && value in RESOURCE_NAMES) {
       replacements[name] = presentationCopy(RESOURCE_NAMES[value as keyof typeof RESOURCE_NAMES]);
-    } else if (name === 'access' && typeof value === 'string' && value in ACCESS_NAMES) {
-      replacements[name] = presentationCopy(ACCESS_NAMES[value as keyof typeof ACCESS_NAMES]);
     } else if (name === 'levelId' && isLevel(value)) {
       replacements[name] = value as string;
     } else return invalid();

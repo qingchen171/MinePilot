@@ -1,0 +1,282 @@
+/* Layers for the two route views. Only real HTML controls receive input. */
+html:is([data-page="home"], [data-page="levels"]) {
+  color: #452710;
+  background: #a9ddf1;
+}
+
+html:is([data-page="home"], [data-page="levels"]) main {
+  --wood-panel: linear-gradient(155deg, #965824, #683815 52%, #4c260f);
+  --gold-edge: #f2c16a;
+  --cream: #fff5d9;
+  --world-backdrop: url('../assets/core-pages/world.webp');
+  width: 100%;
+  min-height: 100svh;
+  position: relative;
+  isolation: isolate;
+  padding: clamp(12px, 2vw, 32px);
+  gap: clamp(8px, 1.6vh, 18px);
+  grid-template: "nav" auto "brand" auto "status" auto "page" minmax(400px, 1fr) / minmax(0, 1fr);
+  background: var(--world-backdrop) center center / cover no-repeat,
+    radial-gradient(ellipse at 74% 28%, #d9f6ff, transparent 44%),
+    linear-gradient(#6eb9e8 54%, #9addbf 88%, #a6ce74);
+}
+
+html[data-page="levels"] main {
+  background-position: 65% 75%, center, center;
+}
+
+html:is([data-page="home"], [data-page="levels"]) main::before {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  left: clamp(16px, 9vw, 180px);
+  bottom: clamp(60px, 16vh, 175px);
+  width: min(38vw, 55vh, 530px);
+  aspect-ratio: 1;
+  background: url('../assets/core-pages/explorer.webp') center bottom / contain no-repeat;
+  filter: drop-shadow(0 14px 9px #4b351d55);
+}
+
+html[data-page="levels"] main::before {
+  left: clamp(26px, 15vw, 260px);
+  bottom: clamp(90px, 21vh, 220px);
+  width: min(30vw, 50vh, 380px);
+}
+
+html:is([data-page="home"], [data-page="levels"]) main > h1 {
+  grid-area: brand;
+  justify-self: center;
+  margin: .18em 0 0;
+  padding: .08em .65em .18em;
+  max-width: 100%;
+  box-sizing: border-box;
+  border: .055em solid var(--gold-edge);
+  border-radius: 22% 15% 19% 13% / 24% 20% 20% 27%;
+  background: repeating-linear-gradient(3deg, #fff0 0 .12em, #f7ba592a .13em .15em, #fff0 .16em .29em),
+    var(--wood-panel);
+  box-shadow: inset 0 .055em #ffd68aa8, inset 0 -.08em #4527108c,
+    0 .08em #3f240f, 0 .13em .25em #34210988;
+  color: #ffdb7b;
+  font-size: clamp(2.6rem, min(6.5vw, 10vh), 6.75rem);
+  font-weight: 950;
+  letter-spacing: .012em;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  text-shadow: 0 .018em #76320e, 0 .043em #4b240e, 0 -.014em #fff3b3;
+}
+
+html:is([data-page="home"], [data-page="levels"]) #status {
+  grid-area: status;
+  align-self: start;
+  justify-self: center;
+  max-width: 60ch;
+  margin: 0;
+  color: var(--cream);
+}
+
+html:is([data-page="home"], [data-page="levels"]) #status:not(:empty) {
+  padding: .4rem .8rem;
+  background: #302046;
+  border-radius: .5rem;
+}
+
+html:is([data-page="home"], [data-page="levels"]) #navigation {
+  grid-area: nav;
+  align-items: start;
+}
+
+html:is([data-page="home"], [data-page="levels"]) #navigation [data-action="route-shop"] {
+  margin-inline-end: auto;
+}
+
+html:is([data-page="home"], [data-page="levels"]) :is(#navigation, #page) button {
+  --button-edge: #b6e8ff;
+  --button-radius: .8rem;
+  --button-face: var(--adventure-blue);
+  --button-shadow: inset 0 2px #d2f1ff66, 0 3px #073257, 0 6px 12px #1a263c55;
+  min-height: 44px;
+  max-width: 100%;
+  padding: .54rem .93rem;
+  box-sizing: border-box;
+  border: 2px solid transparent;
+  background: transparent;
+  position: relative;
+  isolation: isolate;
+  color: white;
+  font: inherit;
+  font-weight: 800;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+/* Paint the curved face separately to keep the entire rectangular target active. */
+html:is([data-page="home"], [data-page="levels"]) :is(#navigation, #page) button::before {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: -2px;
+  z-index: -1;
+  border: 2px solid var(--button-edge);
+  border-radius: var(--button-radius);
+  background: var(--button-face);
+  box-shadow: var(--button-shadow);
+}
+
+html:is([data-page="home"], [data-page="levels"]) #navigation [aria-current="page"] {
+  --button-edge: #ffdc8d;
+}
+
+html:is([data-page="home"], [data-page="levels"]) :is(#navigation, #page) button:hover:enabled {
+  filter: brightness(1.12);
+}
+
+html:is([data-page="home"], [data-page="levels"]) :is(#navigation, #page) button:focus-visible {
+  outline: 3px solid #17194e;
+  outline-offset: 3px;
+}
+
+html:is([data-page="home"], [data-page="levels"]) #page {
+  grid-area: page;
+  align-content: end;
+  justify-items: start;
+  width: min(100%, 460px);
+  margin-inline: auto clamp(0px, 8vw, 150px);
+  padding-bottom: clamp(30px, 8vh, 100px);
+  box-sizing: border-box;
+  gap: .75rem;
+}
+
+html[data-page="levels"] #page {
+  align-content: center;
+  padding-bottom: 0;
+}
+
+html:is([data-page="home"], [data-page="levels"]) #page h2 {
+  padding: .35em 1.15em;
+  border: 2px solid var(--gold-edge);
+  border-radius: .7rem;
+  background: var(--wood-panel);
+  color: var(--cream);
+  font-size: clamp(1.3rem, 2.25vw, 2rem);
+  text-shadow: 0 2px #3b1f0c;
+  box-shadow: 0 4px #4c260f;
+}
+
+html:is([data-page="home"], [data-page="levels"]) #page [role="status"],
+.core-home-camp, .core-replacement {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: .85rem 1rem;
+  border: 3px solid #94602e;
+  border-radius: 1rem;
+  background: linear-gradient(130deg, #fff7df, #f0d296);
+  box-shadow: inset 0 0 0 2px #fff9d9, 0 5px 0 #653914, 0 11px 20px #432a2355;
+  overflow-wrap: anywhere;
+}
+
+.core-home-camp, .core-replacement {
+  display: grid;
+  gap: .8rem;
+  padding: clamp(14px, 2vw, 28px);
+}
+
+.core-home-camp :is(h3, p), .core-replacement p { margin: 0; }
+
+.core-account {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .4rem 1.2rem;
+  padding-bottom: .5rem;
+  border-bottom: 1px solid #ad7b43;
+}
+
+.core-account h3 { font-size: 1rem; }
+.core-account p { font-weight: 700; }
+
+.core-home-choices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .8rem;
+}
+
+html:is([data-page="home"], [data-page="levels"]) #page :is(.core-launch, [data-level-id]) {
+  --button-edge: #ffdf8c;
+  --button-radius: 1.4rem;
+  --button-face: linear-gradient(#477c22, #2c6818 53%, #184513);
+  --button-shadow: inset 0 2px #e9f9b088, 0 4px #a66a14, 0 7px 15px #302b2499;
+  padding: .55em 1.15em;
+  color: #fff8db;
+  font-size: clamp(1.15rem, 2.4vw, 1.7rem);
+  text-shadow: 0 2px #213f10;
+}
+
+.core-level-trail {
+  display: grid;
+  width: max-content;
+  max-width: 100%;
+  gap: 1rem;
+  padding: .62rem .82rem;
+  box-sizing: border-box;
+  list-style: none;
+  border: 3px solid #f2c16a;
+  border-radius: 1.1rem;
+  background: repeating-linear-gradient(2deg, #fff0 0 12px, #f0a45c22 13px 14px, #fff0 16px 32px),
+    linear-gradient(155deg, #8b4f22, #603216);
+  box-shadow: inset 0 0 0 2px #4f2e18, 0 5px #4c260f, 0 12px 22px #432c2c88;
+}
+
+.core-level-stop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .8rem;
+  color: #fff5d9;
+}
+
+html[data-page="levels"] #page [data-level-id] {
+  display: grid;
+  justify-items: center;
+  gap: .13em;
+}
+
+html[data-page="levels"] #page [data-level-id][data-access="completed"] {
+  --button-face: linear-gradient(#2685c4, #14568c 62%, #123b5b);
+}
+
+html[data-page="levels"] #page [data-level-id]:disabled {
+  --button-face: #655646;
+  --button-edge: #b7a98c;
+  --button-shadow: 0 4px #463e32;
+  color: #fff5df;
+  text-shadow: none;
+  cursor: default;
+}
+
+.core-level-access { font-size: .58em; }
+
+@media (max-width: 1024px) and (max-resolution: 1dppx) {
+  html:is([data-page="home"], [data-page="levels"]) main {
+    --world-backdrop: url('../assets/core-pages/world-1024.webp');
+  }
+}
+
+@media (max-width: 760px) {
+  html:is([data-page="home"], [data-page="levels"]) main {
+    grid-template-rows: auto auto auto minmax(260px, 1fr);
+  }
+  html:is([data-page="home"], [data-page="levels"]) main::before {
+    left: -4vw;
+    bottom: min(48%, 260px);
+    width: min(45vw, 260px);
+  }
+  html:is([data-page="home"], [data-page="levels"]) #page {
+    margin-inline: auto;
+    align-content: end;
+    padding-bottom: 10px;
+  }
+}

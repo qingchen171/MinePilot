@@ -2,6 +2,8 @@
   font-family: system-ui, sans-serif;
   color: #18324a;
   background: #f6fbff;
+  --adventure-blue: linear-gradient(#237fbd 0%, #17649e 45%, #114a80 51%, #113857 100%);
+  --adventure-gold: #f6cc73;
 }
 
 body {
@@ -48,7 +50,7 @@ main {
 #shop > div { display: flex; justify-content: space-between; gap: 1rem; margin: .5rem 0; }
 #shop button { min-width: 7rem; }
 
-/* Gate B Game-only desktop shell; other pages retain their existing behavior. */
+/* The art follows the existing square Board and independent controls. */
 html[data-page="game"] { background: #a3d9ef url('./assets/game/backdrop.png') center / cover fixed no-repeat; }
 html[data-page="game"] body { background:
   radial-gradient(ellipse at 12% 55%, #fff9 0 8%, transparent 20%),
@@ -56,9 +58,9 @@ html[data-page="game"] body { background:
 html[data-page="game"] main { width: 100%; padding: 0; display: block; position: relative; }
 html[data-page="game"] main > h1 { display: none; }
 html[data-page="game"] #navigation { position: absolute; z-index: 8; top: 10px; left: 16px; right: 16px; gap: 8px; }
-html[data-page="game"] button { border: 2px solid #f9d894; border-radius: 4px; padding: 7px 12px;
-  background: linear-gradient(#389ee6,#1162ab); color: white; font-weight: 700;
-  box-shadow: 0 3px 0 #16456e; min-height: 36px; cursor: pointer; }
+html[data-page="game"] button { border: 2px solid var(--adventure-gold); border-radius: 4px; padding: 7px 12px;
+  background: var(--adventure-blue); color: #fffaf0; font-weight: 750;
+  box-shadow: inset 0 1px 0 #a5edff99, 0 3px 0 #16456e; min-height: 36px; cursor: pointer; }
 html[data-page="game"] button:disabled { opacity: .6; cursor: default; }
 html[data-page="game"] button:focus-visible { outline: 3px solid #172f84; outline-offset: 3px; }
 html[data-page="game"] #status { position: absolute; left: 16px; right: 16px; top: 52px; z-index: 5;
@@ -86,11 +88,9 @@ html[data-page="game"] #page button { position: absolute; right: 32px; top: 78px
 .game-item-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .game-item-card { padding: 8px; border: 2px solid #c58b4c; border-radius: 12px;
   background: linear-gradient(120deg,#fffdf1,#e6c792); box-shadow: 0 3px 0 #996430; }
-.game-item-card::before { display: block; height: 22px; content: ''; margin: 0 auto 5px;
-  width: 24px; background: #e2b257; border: 2px solid #84501f; border-radius: 50%; }
-.item-revive::before { background: #e37076; border-radius: 12px 12px 5px 5px; }
-.item-airplane::before { background: #7fb7dc; clip-path: polygon(45% 0,65% 0,65% 40%,100% 65%,100% 78%,62% 65%,62% 90%,80% 100%,25% 100%,42% 90%,42% 65%,0 78%,0 65%,42% 40%); }
-.item-lucky::before { background: #7aaf4d; border-radius: 10px; transform: rotate(45deg); }
+#game-controls [data-action="board-flag"] { display: inline-flex; gap: .45em; align-items: center; }
+#game-controls [data-action="board-flag"]::before { content: ''; width: 1.4em; height: 1.4em;
+  flex: 0 0 auto; background: url('./assets/core-pages/flag.png') center / contain no-repeat; }
 #game-controls .game-item-card p { font-size: 11px; }
 #game-controls .game-item-card button { font-size: 12px; padding: 5px; }
 .game-decisions { display: grid; gap: 5px; }

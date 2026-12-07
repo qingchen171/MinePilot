@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { boardBrowserSave } from '../helpers/s5-06-browser-save';
+import { expectBoardArtwork } from '../helpers/board-art-pixels';
 
 async function openBoard(page: import('@playwright/test').Page) {
   await page.goto('/');
@@ -123,6 +124,7 @@ for (const variant of ['pending', 'failed', 'won', 'occupancy', 'zero', 'number'
       await expect(scenario.locator(`[data-cell-index="${index}"]`)).toHaveAttribute('data-character', 'true');
       await expect(scenario.locator('.board-position')).toContainText('revealed mine');
       await expect(scenario.locator('.board-current-number')).toBeEmpty();
+      await expectBoardArtwork(scenario, 'mine', [index], [index === 0 ? 1 : 0]);
     }
     if (variant === 'zero') {
       await expect(scenario.locator('.board-current-number')).toHaveText('No nearby mines here.');

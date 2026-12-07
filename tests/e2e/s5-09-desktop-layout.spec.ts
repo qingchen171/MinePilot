@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { boardBrowserSave } from '../helpers/s5-06-browser-save';
+import { expectBoardArtwork } from '../helpers/board-art-pixels';
 
 const viewports = [{ width: 1280, height: 720 }, { width: 1024, height: 768 },
   { width: 1366, height: 768 }, { width: 1920, height: 1080 }] as const;
@@ -83,35 +84,14 @@ async function checkFocus(page: Page, name: string, selector: string) {
   expect((focus.outline !== 'none' && focus.width !== '0px') || focus.shadow !== 'none', name).toBe(true);
 }
 
-/** Independent visual proof: Phaser's flag triangles must land inside these exact DOM hit cells. */
+/** Independent visual proof: the rendered flag artwork matches the asset in the protected DOM zones. */
 async function checkPhaserAlignment(page: Page) {
   const indices = [0, 4, 40, 76, 80];
   for (const index of indices) {
     await page.locator(`[data-cell-index="${index}"]`).click({ button: 'right' });
     await expect(page.locator(`[data-cell-index="${index}"]`)).toHaveAttribute('data-appearance', 'flagged');
   }
-  await expect.poll(async () => {
-    // CSS-resolution capture still samples the actual DPR2/zoomed composition.
-    // Avoid serializing millions of individual byte numbers across the driver boundary.
-    const screenshot = await page.locator('#game-stage canvas').screenshot({ scale: 'css' });
-    return page.evaluate(async ({ encoded, targets }) => {
-      const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${encoded}`)).blob());
-      const scratch = document.createElement('canvas'); scratch.width = bitmap.width; scratch.height = bitmap.height;
-      const context = scratch.getContext('2d');
-      if (context === null) throw new Error('screenshot decoder');
-      context.drawImage(bitmap, 0, 0); bitmap.close();
-      const canvas = document.querySelector('#game-stage canvas')!.getBoundingClientRect();
-      return targets.map((index) => {
-        const rect = document.querySelector(`[data-cell-index="${index}"]`)!.getBoundingClientRect();
-        // doc22 §3 moves public markers to the protected upper-right box.
-        const x = Math.floor((rect.left + rect.width * .82 - canvas.left) * scratch.width / canvas.width);
-        const y = Math.floor((rect.top + rect.height * .16 - canvas.top) * scratch.height / canvas.height);
-        const pixel = context.getImageData(x, y, 1, 1).data;
-        return pixel[0]! > pixel[1]! + 50 && pixel[0]! > pixel[2]! + 50;
-      });
-    }, { encoded: screenshot.toString('base64'), targets: indices });
-  }, { timeout: 15_000, message: 'Phaser flag artwork aligns with corner, edge and center DOM hit cells' })
-    .toEqual(indices.map(() => true));
+  await expectBoardArtwork(page, 'flag', indices, [1, 5, 39, 75, 79]);
 }
 
 async function fixture(page: Page, variant: 'pending' | 'failed' | 'won') {

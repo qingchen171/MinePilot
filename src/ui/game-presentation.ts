@@ -1,6 +1,37 @@
 import { presentationCopy, type PresentationCopyKey } from '../config/presentation-copy';
 import { semanticCopy } from './semantic-copy';
 import type { PresentationViewModel } from './presentation-projection';
+import './game-item-art.css';
+
+const ITEM_ART = {
+  detection: new URL('../assets/core-pages/detection.png', import.meta.url).href,
+  airplane: new URL('../assets/core-pages/airplane.png', import.meta.url).href,
+  revive: new URL('../assets/core-pages/revive.png', import.meta.url).href,
+  lucky: new URL('../assets/core-pages/lucky.png', import.meta.url).href,
+} as const;
+type Item = keyof typeof ITEM_ART;
+type TemporaryCard = NonNullable<PresentationViewModel['attempt']>['benben']['temporaryCard'];
+
+function itemCard(item: Item, available: boolean, spent: boolean, temporary: TemporaryCard): HTMLDivElement {
+  const card = document.createElement('div');
+  card.className = `game-item-card item-${item}`;
+  card.dataset.itemState = spent ? 'spent' : available ? 'available' : 'unavailable';
+  const art = document.createElement('img');
+  art.className = 'game-item-art';
+  art.alt = '';
+  art.decoding = 'async';
+  art.addEventListener('error', () => { art.hidden = true; }, { once: true });
+  art.src = ITEM_ART[item];
+  card.append(art);
+  if (temporary?.item === item) {
+    card.dataset.temporaryState = temporary.consumed ? 'consumed' : 'held';
+    const label = document.createElement('p');
+    label.className = 'game-item-temporary';
+    label.textContent = semanticCopy(temporary.consumed ? 'game.temporary-card-used' : 'game.temporary-card', { item });
+    card.append(label);
+  }
+  return card;
+}
 
 type Action = 'detection' | 'airplane' | 'revive' | 'failure' | 'retry' | 'replay' | 'next' |
   'dismiss' | 'restart' | 'confirm-restart' | 'claim-benben' | 'defer-benben' |
@@ -150,19 +181,23 @@ export function createGamePresentation(host: HTMLElement, actions: GamePresentat
     const cards = document.createElement('div'); cards.className = 'game-item-cards'; host.append(cards);
     for (const item of ['detection', 'airplane', 'revive'] as const) {
       const offer = attempt.items[item];
-      const card = document.createElement('div'); card.className = `game-item-card item-${item}`;
+      const available = offer.offered && !reloadRequired && !authorityDirty &&
+        (item !== 'airplane' || actions.airplaneTargetAvailable());
+      const spent = offer.usesRemaining === 0;
+      const card = itemCard(item, available, spent, attempt.benben.temporaryCard);
       const label = node('p', `shop.item.${item}`);
       label.textContent = semanticCopy('game.item-status', { item, resource: offer.resource,
         uses: offer.usesRemaining });
-      const use = button(`game.item.${item}`, item, offer.offered && !reloadRequired && !authorityDirty &&
-        (item !== 'airplane' || actions.airplaneTargetAvailable()));
-      card.append(label);
-      if (item !== 'revive' && attempt.phase === 'active') card.append(use);
+      const state = node('p', spent ? 'game.item.spent' : available ? 'game.item.available' : 'game.item.unavailable');
+      state.className = 'game-item-state';
+      card.append(state, label);
+      if (item !== 'revive' && attempt.phase === 'active') card.append(button(`game.item.${item}`, item, available));
       cards.append(card);
     }
-    const lucky = document.createElement('div'); lucky.className = 'game-item-card item-lucky';
+    const luckyAvailable = attempt.items.automaticLuckyAvailable && !reloadRequired && !authorityDirty;
+    const lucky = itemCard('lucky', luckyAvailable, false, attempt.benben.temporaryCard);
     lucky.append(node('p', 'shop.item.lucky'));
-    lucky.append(node('p', attempt.items.automaticLuckyAvailable ? 'game.lucky.automatic' : 'game.lucky.unavailable'));
+    lucky.append(node('p', luckyAvailable ? 'game.lucky.automatic' : 'game.lucky.unavailable'));
     cards.append(lucky);
     if (attempt.phase === 'pending-mine-encounter') {
       decisions.append(node('p', 'game.pending'));
@@ -174,13 +209,6 @@ export function createGamePresentation(host: HTMLElement, actions: GamePresentat
       append('game.benben.claim', 'claim-benben', attempt.benben.claimOffered);
       append('game.benben.defer', 'defer-benben');
     } else if (attempt.benben.entitlement === 'used') host.append(node('p', 'game.benben.used'));
-    if (attempt.benben.temporaryCard) {
-      const label = node('p', attempt.benben.temporaryCard.consumed
-        ? 'game.benben.card.consumed' : 'game.benben.card');
-      label.textContent = semanticCopy(attempt.benben.temporaryCard.consumed
-        ? 'game.temporary-card-used' : 'game.temporary-card', { item: attempt.benben.temporaryCard.item });
-      host.append(label);
-    }
     if (attempt.terminal.retry) append('game.retry', 'retry');
     if (attempt.terminal.replay) append('game.replay', 'replay');
     if (attempt.terminal.next) append('game.next', 'next');

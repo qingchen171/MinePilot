@@ -22,11 +22,20 @@ async function start(page: import('@playwright/test').Page) {
 test('actual Game: tutorial ack is explicit, Airplane uses selected DOM target, Save v4 reopens usage', async ({ page }) => {
   await start(page);
   await expect(page.locator('.game-detail')).toContainText('Items');
+  const artwork = page.locator('.game-item-art');
+  await expect(artwork).toHaveCount(4);
+  await expect.poll(() => artwork.evaluateAll((images) => images.every((node) =>
+    node instanceof HTMLImageElement && node.naturalWidth > 0 && node.alt === ''))).toBe(true);
+  await expect(page.locator('.item-revive')).toHaveAttribute('data-item-state', 'unavailable');
+  await expect(page.locator('.item-lucky')).toHaveAttribute('data-item-state', 'available');
   const airplane = page.locator('[data-game-action="airplane"]');
+  const airplaneCard = page.locator('.item-airplane');
+  await expect(airplaneCard).toHaveAttribute('data-item-state', 'unavailable');
   await expect(airplane).toBeDisabled();
   const before = await revision(page);
   await page.locator('[data-cell-index="0"]').focus();
   await expect(airplane).toBeEnabled();
+  await expect(airplaneCard).toHaveAttribute('data-item-state', 'available');
   await page.getByRole('button', { name: 'Home' }).first().focus();
   await expect(airplane).toBeDisabled();
   await page.locator('[data-cell-index="0"]').focus();
@@ -34,6 +43,7 @@ test('actual Game: tutorial ack is explicit, Airplane uses selected DOM target, 
   await airplane.click();
   expect(await revision(page)).toBe(before + 1);
   await expect(page.locator('[data-game-action="airplane"]')).toBeDisabled();
+  await expect(airplaneCard).toHaveAttribute('data-item-state', 'spent');
   await expect(page.locator('.game-detail')).toContainText('Uses remaining: 0');
   const ack = page.locator('[data-game-action="acknowledge-tutorial"]');
   await page.locator('.game-tutorial-drawer > summary').click();
@@ -44,6 +54,7 @@ test('actual Game: tutorial ack is explicit, Airplane uses selected DOM target, 
   await page.reload();
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.locator('.game-detail')).toContainText('Uses remaining: 0');
+  await expect(airplaneCard).toHaveAttribute('data-item-state', 'spent');
   await expect(page.locator('[data-game-action="acknowledge-tutorial"]')).not.toHaveAttribute('data-milestone-id', 'l1-movement-current-number');
 });
 
@@ -127,15 +138,22 @@ test('temporary Detection is consumed before Account inventory and expires on co
   await page.goto('/');
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.locator('.game-detail')).toContainText('Temporary card');
+  const detectionCard = page.locator('.item-detection');
+  await expect(detectionCard).toHaveAttribute('data-temporary-state', 'held');
+  await expect(detectionCard).toHaveAttribute('data-item-state', 'available');
   const before = await revision(page);
   await page.locator('[data-game-action="detection"]').click();
   expect(await revision(page)).toBe(before + 1);
   await expect(page.locator('.game-detail')).toContainText('Temporary item used');
   await expect(page.locator('.game-detail')).toContainText('Uses remaining: 1');
   await expect(page.locator('.game-detail')).toContainText('Inventory');
+  await expect(detectionCard).toHaveAttribute('data-temporary-state', 'consumed');
+  // An independently legal inventory use remains available after Benben's card is consumed.
+  await expect(detectionCard).toHaveAttribute('data-item-state', 'available');
   await page.reload();
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.locator('.game-detail')).toContainText('Temporary item used');
+  await expect(detectionCard).toHaveAttribute('data-temporary-state', 'consumed');
   // Orderly F5 disposed the former writer. Do not fabricate an expired record
   // from null: the real new session must acquire its own lease on Restart.
   expect(await page.evaluate(() => localStorage.getItem('minepilot:persistence:writer-lease'))).toBeNull();
@@ -143,6 +161,7 @@ test('temporary Detection is consumed before Account inventory and expires on co
   await page.locator('[data-game-action="restart"]').click();
   expect(await revision(page)).toBe(before + 2);
   await expect(page.locator('.game-detail')).not.toContainText('Temporary item used');
+  await expect(detectionCard).not.toHaveAttribute('data-temporary-state', /./);
   await expect(page.locator('.game-detail')).toContainText('Uses remaining: 2');
 });
 
