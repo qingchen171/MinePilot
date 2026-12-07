@@ -19,6 +19,7 @@ type Params = {
   'level.current': { levelId: string };
   'level.confirm-target': { levelId: string };
   'game.item-status': { item: Item; resource: 'temporary' | 'account' | 'none'; uses: number };
+  'game.item-count': { item: Item; quantity: number };
   'game.temporary-card': { item: Item };
   'game.temporary-card-used': { item: Item };
   'reward.coins-single': { row: number; column: number; amount: number };

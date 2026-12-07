@@ -3,7 +3,7 @@
   "date": "2026-12-07",
   "provider": "OpenAI built-in image generation",
   "modelVersion": "Not disclosed in the tool response",
-  "creator": "AI-generated for MinePilot. Original separate outputs are preserved locally. Export crops, downsampling and encodes are recorded per asset.",
+  "creator": "AI-generated for MinePilot. Original separate outputs are preserved locally. Export crops, downsampling and encodes are recorded per asset. The corrected flag is an original authored drawing with its own source record below.",
   "rights": {
     "input": "MinePilot's archived Gate A compositions are used solely as art direction. Elio represented rights to use the underlying references. No archive image is a runtime layer.",
     "output": "OpenAI Terms of Use, Content, recognizes user ownership of Output as between user and provider, to the extent permitted by applicable law. Repo/build redistribution, commercial use and adaptation are based on that ownership; no additional stock or third-party file is included. No exclusivity or independent title certification is asserted.",
@@ -31,6 +31,17 @@
       "referencePath": "docs/design-references/s5-09-gate-a/home-1366x768.png",
       "referenceSha256": "ce5ac21729b557ae1961544ef31c310201c4155ce3b996aba2ecd5b9c76707c0",
       "prompt": "Use case: identity-preserve. Transparent foreground character layer for Home, isolated single complete full-body explorer matching the attached approved MinePilot Home character identity: adorable round orange and cream kitten, giant warm amber brown eyes, orange miner helmet and circular amber lamp, red neck scarf, brown leather straps/backpack, small rock pick in left hand and waving right paw. Grounded stance with both entire white paw feet readable, fluffy striped tail, friendly smile, faces slightly to the right. Plush toy quality hand-painted stylized 3D with individual soft fur detail and crafted leather. Sun upper left, no ground plane, no vignette, no text, no other props or background, true transparent outside only. Character fills most of square without cropping any extremities; full figure."
+    },
+    "readableFlag": {
+      "sourceFile": "src/assets/core-pages/flag-source.svg",
+      "sourceSha256": "979febf537865a5d59215902b547081e5d961b9b53edc1b6abfd98b8aefa3f58",
+      "date": "2026-12-08",
+      "creator": "Codex, original project drawing using SVG paths and gradients",
+      "modelVersion": "No image-generation model or third-party asset used for this authored drawing.",
+      "referencePath": "docs/design-references/s5-09-gate-a/game-1366x768.png",
+      "referenceSha256": "393fd00202fa62871e2deebe882a8f3a081240ac59774939832be2e9e4ceccd6",
+      "rights": "Original project drawing created to the user's existing red-cloth and gold-pole visual direction. The reference PNG was consulted for art direction and its pixels were not copied. The project may redistribute its source and export, including for commercial use and adaptation, under the recorded Output ownership terms; no separate third-party attribution requirement identified.",
+      "newPurchases": 0
     },
     "sprites": {
       "sourceFile": "exec-9de5ffbd-cdf4-454a-8b69-4e1be92183ef.png",
@@ -127,15 +138,15 @@
     },
     {
       "path": "src/assets/core-pages/flag.png",
-      "source": "sprites",
-      "sha256": "7b9faa59dd5e09b59040da08d7dd39a029cb3bad8a94f7f3c169ae0b98e97d57",
-      "width": 79,
-      "height": 96,
+      "source": "readableFlag",
+      "sha256": "2058439726f9df40e9559135cb69630c1366ec843d7631015b6257e57afd22e8",
+      "width": 83,
+      "height": 125,
       "alpha": true,
-      "bytes": 9380,
-      "rgbaDecodedBytes": 30336,
-      "export": "Crop atlas cell 1,2 around its alpha silhouette with four source pixels of padding; preserve the taller aspect ratio and resize to a maximum edge of 96px.",
-      "usage": "Board public flag presentation only."
+      "bytes": 8975,
+      "rgbaDecodedBytes": 41500,
+      "export": "Rasterize the original 166×250 SVG in Chromium at half scale and export a transparent sRGB PNG.",
+      "usage": "Board public flag presentation only, fitted to the same protected upper-right box. Taller drawing with a dimensional red pennant, pale seam, dark edging and contrasting gold finial, pole and base."
     },
     {
       "path": "src/assets/core-pages/mine.png",
@@ -163,6 +174,6 @@
     }
   ],
   "performance": "Home and Levels share one responsive backdrop and foreground; Game does not request them. The seven small RGBA exports are individually cacheable. Existing Game textures and frame registrations are untouched. Totals below include both alternative backdrop sizes.",
-  "totalBytes": 787166,
-  "totalRgbaDecodedBytes": 11175456
+  "totalBytes": 786761,
+  "totalRgbaDecodedBytes": 11186620
 }

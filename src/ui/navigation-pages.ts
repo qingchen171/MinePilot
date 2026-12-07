@@ -36,18 +36,51 @@ function button(key: PresentationCopyKey, action: () => void, id: string): HTMLB
 const ROUTES: readonly { readonly page: PublicPage; readonly key: PresentationCopyKey }[] = [
   { page: 'home', key: 'nav.home' }, { page: 'levels', key: 'nav.levels' },
   { page: 'game', key: 'nav.game' }, { page: 'shop', key: 'nav.shop' },
-  { page: 'settings', key: 'nav.settings' }, { page: 'feedback', key: 'nav.feedback' },
+  { page: 'feedback', key: 'nav.feedback' }, { page: 'settings', key: 'nav.settings' },
 ];
 const LEVEL_ACCESS_COPY = {
   locked: 'nav.locked', available: 'nav.available', completed: 'nav.completed',
 } as const;
+const ROUTE_ICONS: Partial<Record<PublicPage, string>> = {
+  home: '⌂', settings: '⚙', feedback: '✉',
+};
+
+function renderRouteButtons(nav: HTMLElement, route: PublicPage, available: boolean,
+  actions: NavigationPageActions): void {
+  const scenic = route === 'home' || route === 'levels';
+  const shortcuts = document.createElement('div');
+  shortcuts.className = 'core-route-shortcuts';
+  const utilities = document.createElement('div');
+  utilities.className = 'core-route-utilities';
+  if (scenic) nav.append(shortcuts, utilities);
+
+  for (const item of ROUTES) {
+    if (!available && item.page !== 'feedback') continue;
+    const control = button(item.key, () => actions.navigate(item.page), `route-${item.page}`);
+    control.setAttribute('aria-current', item.page === route ? 'page' : 'false');
+    const icon = scenic ? ROUTE_ICONS[item.page] : undefined;
+    if (icon !== undefined && (route === 'levels' || item.page !== 'home')) {
+      const decorative = document.createElement('span');
+      decorative.className = 'core-route-symbol';
+      decorative.setAttribute('aria-hidden', 'true');
+      decorative.textContent = icon;
+      control.prepend(decorative);
+    }
+    if (!scenic || item.page === 'shop' || (route === 'levels' && item.page === 'home')) {
+      nav.append(control);
+    } else if (item.page === 'feedback' || item.page === 'settings') {
+      utilities.append(control);
+    } else {
+      shortcuts.append(control);
+    }
+  }
+}
 
 function renderHome(page: HTMLElement, view: PresentationViewModel, actions: NavigationPageActions): void {
   const camp = document.createElement('div');
   camp.className = 'core-home-camp';
   const account = document.createElement('div');
   account.className = 'core-account';
-  account.append(el('h3', 'home.account'));
   const coins = document.createElement('p');
   coins.textContent = semanticCopy('shop.balance-sentence', { coins: view.account.coins });
   account.append(coins);
@@ -63,7 +96,7 @@ function renderHome(page: HTMLElement, view: PresentationViewModel, actions: Nav
     levels.className = 'core-launch';
   }
   choices.append(levels);
-  camp.append(account, el('p', view.attempt ? 'home.attempt' : 'home.no-attempt'), choices);
+  camp.append(choices, account);
   page.append(camp);
 }
 
@@ -97,17 +130,21 @@ function renderLevels(page: HTMLElement, levels: readonly LevelListProjectionInp
     control.disabled = entry.access === 'locked';
     const label = document.createElement('span');
     label.className = 'core-level-name';
-    label.textContent = semanticCopy('level.map-name', { number: entry.order + 1 });
-    const access = el('span', LEVEL_ACCESS_COPY[entry.access]);
-    access.className = 'core-level-access';
-    control.append(label, access);
+    label.textContent = String(entry.order + 1);
+    const action = el('span', entry.access === 'available'
+      ? (entry.current ? 'nav.continue' : 'nav.start') : LEVEL_ACCESS_COPY[entry.access]);
+    action.className = 'core-level-access';
+    control.setAttribute('aria-label', semanticCopy('level.map-name', { number: entry.order + 1 }));
+    action.id = `core-level-access-${entry.order}`;
+    control.append(label, action);
     control.addEventListener('keydown', (event) => { if (event.repeat) event.preventDefault(); });
     control.addEventListener('click', () => actions.selectLevel(entry.levelId));
     stop.append(control);
-    if (entry.current) {
+    control.setAttribute('aria-describedby', action.id);
+    if (entry.current && entry.access !== 'available') {
       const current = el('span', 'nav.current');
       current.id = `core-level-current-${entry.order}`;
-      control.setAttribute('aria-describedby', current.id);
+      control.setAttribute('aria-describedby', `${action.id} ${current.id}`);
       stop.append(current);
     }
     trail.append(stop);
@@ -127,15 +164,11 @@ export function renderNavigationPages(nav: HTMLElement, page: HTMLElement, route
   nav.replaceChildren();
   page.replaceChildren();
   if (view === null && route !== 'feedback') route = 'recovery';
-  for (const item of ROUTES) {
-    if (view === null && item.page !== 'feedback') continue;
-    const control = button(item.key, () => actions.navigate(item.page), `route-${item.page}`);
-    control.setAttribute('aria-current', item.page === route ? 'page' : 'false');
-    nav.append(control);
-  }
+  renderRouteButtons(nav, route, view !== null, actions);
   const title = ROUTES.find((item) => item.page === route)?.key ?? 'nav.recovery';
   const heading = el('h2', title);
   heading.tabIndex = -1;
+  if (route === 'home') heading.className = 'core-home-heading';
   page.append(heading);
   if (message !== null) {
     const note = el('p', message);

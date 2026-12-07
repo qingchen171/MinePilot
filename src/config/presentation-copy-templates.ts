@@ -15,6 +15,7 @@ export const PRESENTATION_TEMPLATES = Object.freeze({
   'level.current': 'Current attempt: {levelId}.',
   'level.confirm-target': 'Selected level: {levelId}.',
   'game.item-status': '{item} — {resource}. Uses remaining: {uses}.',
+  'game.item-count': '{item} ×{quantity}',
   'game.temporary-card': 'Temporary item: {item}.',
   'game.temporary-card-used': 'Temporary item used: {item}.',
   'reward.coins-single': 'Row {row}, column {column}: {amount} coin.',

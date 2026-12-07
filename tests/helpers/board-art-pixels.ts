@@ -61,3 +61,51 @@ export async function expectBoardArtwork(page: Page, art: keyof typeof BOXES,
   }, { timeout: 15_000, message: `Phaser ${art} artwork aligns with DOM hit cells` })
     .toEqual({ targets: targets.map(() => true), controls: controls.map(() => false) });
 }
+
+export async function expectReadableFlag(page: Page, flagged: Buffer, index: number, neighbor: number) {
+  await expect.poll(async () => {
+    const unflagged = await page.locator('#game-stage canvas').screenshot({ scale: 'css' });
+    return page.evaluate(async ({ unflagged, flagged, index, neighbor }) => {
+      async function decode(base64: string) {
+        const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${base64}`)).blob());
+        const canvas = document.createElement('canvas');
+        canvas.width = bitmap.width;
+        canvas.height = bitmap.height;
+        const context = canvas.getContext('2d')!;
+        context.drawImage(bitmap, 0, 0);
+        bitmap.close();
+        return context;
+      }
+      const [previous, current] = await Promise.all([decode(unflagged), decode(flagged)]);
+      const scene = document.querySelector('#game-stage canvas')!.getBoundingClientRect();
+      function measure(cellIndex: number) {
+        const rect = document.querySelector(`[data-cell-index="${cellIndex}"]`)!.getBoundingClientRect();
+        const x = Math.ceil(rect.left - scene.left), y = Math.ceil(rect.top - scene.top);
+        const side = Math.floor(rect.width);
+        const a = previous.getImageData(x, y, side, side).data;
+        const b = current.getImageData(x, y, side, side).data;
+        let count = 0, outside = 0, firstRow = side, lastRow = -1;
+        for (let row = 0; row < side; row++) for (let col = 0; col < side; col++) {
+          const offset = (row * side + col) * 4;
+          if (![0, 1, 2].some((channel) => Math.abs(a[offset + channel]! - b[offset + channel]!) >= 64))
+            continue;
+          count++;
+          firstRow = Math.min(firstRow, row);
+          lastRow = Math.max(lastRow, row);
+          // Allow a one-pixel sampling fringe for fractional CSS cell origins.
+          if (col < .72 * side - 1 || col > .98 * side + 1 || row < .06 * side - 1 || row > .46 * side + 1)
+            outside++;
+        }
+        return { count, outside, height: lastRow + 1 - firstRow, side };
+      }
+      const mark = measure(index);
+      // A strong silhouette distinguishes the small flag from the similar warm tile at actual play sizes.
+      return {
+        visible: mark.count >= Math.ceil(mark.side ** 2 * .032) && mark.height >= Math.floor(mark.side * .38),
+        outside: mark.outside,
+        neighbor: measure(neighbor).count,
+      };
+    }, { unflagged: unflagged.toString('base64'), flagged: flagged.toString('base64'), index, neighbor });
+  }, { timeout: 8000, message: 'The rendered flag has a legible silhouette confined to its owning cell' })
+    .toEqual({ visible: true, outside: 0, neighbor: 0 });
+}

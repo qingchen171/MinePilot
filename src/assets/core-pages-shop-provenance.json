@@ -1,0 +1,35 @@
+{
+  "scope": "S5-09 Slice 1 targeted correction, Shop navigation artwork",
+  "date": "2026-12-08",
+  "asset": {
+    "path": "src/assets/core-pages/shop-stall.webp",
+    "sha256": "100a3978dcb403ad6cbe3b1eae14bc3aeaf818a33c0b5f17171f17749cbbc0f5",
+    "width": 420,
+    "height": 520,
+    "alpha": true,
+    "bytes": 68532,
+    "rgbaDecodedBytes": 873600
+  },
+  "source": {
+    "provider": "OpenAI built-in image generation",
+    "version": "Not disclosed in tool output",
+    "originalFile": "exec-9eb92422-9009-465f-bc31-a7308d61af7f.png",
+    "originalSha256": "e0752a263de88779f341aec9d15d4006ae39ac3a5a3f4070d974dd0a5088ed33",
+    "referencePath": "docs/design-references/s5-09-gate-a/home-1366x768.png",
+    "referenceSha256": "ce5ac21729b557ae1961544ef31c310201c4155ce3b996aba2ecd5b9c76707c0",
+    "prompt": "Use case: product-mockup. A SINGLE isolated transparent game UI scenery asset for MinePilot: recreate the small friendly left-hand Shop kiosk idea of the attached approved MinePilot Home reference as standalone new imagery. Do not create a screen or an alternative concept. Cozy tiny wood-fronted adventure supply stall with an orange-cream striped cloth canopy, gold paw medallion (no letters), warm amber window and a few colorful little boxes, sitting on a SMALL entirely contained lush daisy-tufted floating chunk of sandstone. Keep every detail together in a vertical square-ish compact silhouette, transparent beyond the silhouette. Camera nearly front-facing, clean contrast legible at 135 CSS px, 3D handcrafted rich cute cartoon material, warm daylight from upper left, same saturated blue-sky adventure scene palette even though sky itself is absent. Existing HTML provides the Shop label and hit region, so NO text, sign letters, numbers, people, pasted screenshot, background, currency, UI or watermark. The existing approved Home is only a visual style and shape reference."
+  },
+  "export": "Crop transparent exterior with up to 4 source pixels of guard, Lanczos downsample, WebP encode retaining alpha.",
+  "usage": "A standalone decorative Shop kiosk for the Home and Levels button; no baked copy, data, or hit geometry.",
+  "rights": {
+    "input": "Approved MinePilot Home image used only for art direction, based on Elio's recorded input rights representation.",
+    "output": "Same project distribution and adaptation basis as core-pages-provenance.json: user-owned Output as between user and OpenAI to the extent permitted by applicable law. No third-party artwork, exclusivity or independent title claim.",
+    "terms": "https://openai.com/policies/terms-of-use/",
+    "attribution": "AI generation and provenance disclosed here. No separate attribution identified for this Output under the cited clause."
+  },
+  "expenditure": {
+    "newPurchases": 0,
+    "paidApiInvocations": 0,
+    "builtinAccountMetering": "Not exposed"
+  }
+}

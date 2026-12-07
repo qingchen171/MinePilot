@@ -12,7 +12,8 @@ const ITEM_ART = {
 type Item = keyof typeof ITEM_ART;
 type TemporaryCard = NonNullable<PresentationViewModel['attempt']>['benben']['temporaryCard'];
 
-function itemCard(item: Item, available: boolean, spent: boolean, temporary: TemporaryCard): HTMLDivElement {
+function itemCard(item: Item, quantity: number, available: boolean, spent: boolean,
+  temporary: TemporaryCard): HTMLDivElement {
   const card = document.createElement('div');
   card.className = `game-item-card item-${item}`;
   card.dataset.itemState = spent ? 'spent' : available ? 'available' : 'unavailable';
@@ -22,12 +23,14 @@ function itemCard(item: Item, available: boolean, spent: boolean, temporary: Tem
   art.decoding = 'async';
   art.addEventListener('error', () => { art.hidden = true; }, { once: true });
   art.src = ITEM_ART[item];
-  card.append(art);
+  const name = document.createElement('p');
+  name.className = 'game-item-name';
+  name.textContent = semanticCopy('game.item-count', { item, quantity });
+  card.append(art, name);
   if (temporary?.item === item) {
     card.dataset.temporaryState = temporary.consumed ? 'consumed' : 'held';
-    const label = document.createElement('p');
+    const label = node('p', temporary.consumed ? 'game.item.temporary-used' : 'game.item.temporary');
     label.className = 'game-item-temporary';
-    label.textContent = semanticCopy(temporary.consumed ? 'game.temporary-card-used' : 'game.temporary-card', { item });
     card.append(label);
   }
   return card;
@@ -149,12 +152,13 @@ export function createGamePresentation(host: HTMLElement, actions: GamePresentat
     if (!event.repeat && pendingKey === null) pendingKey = { key: event.key, action: target.dataset.gameAction! };
   });
   host.addEventListener('keyup', (event) => {
-    const target = actionOf(event.target);
     if (event.key !== 'Enter' && event.key !== ' ') return;
-    event.preventDefault();
     const pending = pendingKey;
     pendingKey = null;
-    if (target && pending?.key === event.key && pending.action === target.dataset.gameAction) {
+    const target = actionOf(event.target);
+    if (!target) return;
+    event.preventDefault();
+    if (pending?.key === event.key && pending.action === target.dataset.gameAction) {
       keyboardCompanion = pending.action;
       activate(target);
       setTimeout(() => { keyboardCompanion = null; }, 0);
@@ -170,35 +174,48 @@ export function createGamePresentation(host: HTMLElement, actions: GamePresentat
     eventMilestone: GameMilestone | null = null, authorityDirty = false) {
     lastRender = { view, receipt, retainedRetry, reloadRequired, eventMilestone, authorityDirty };
     const focused = document.activeElement instanceof HTMLElement ? document.activeElement.dataset.gameAction : null;
+    const priorItemDetails = host.querySelector<HTMLDetailsElement>('.game-item-details');
+    const itemDetailsFocused = priorItemDetails?.firstElementChild === document.activeElement;
     host.replaceChildren();
-    const attempt = view?.attempt;
-    if (!attempt) { pendingKey = null; restartConfirmation = false; return; }
+    if (!view?.attempt) { pendingKey = null; restartConfirmation = false; return; }
+    const { attempt, account } = view;
     const decisions = document.createElement('div'); decisions.className = 'game-decisions'; host.append(decisions);
     const append = (key: PresentationCopyKey, action: Action, enabled = true, milestone?: string) =>
       decisions.append(button(key, action, enabled && (!reloadRequired || action === 'reload') &&
         (!authorityDirty || action === 'reload' || action === 'retry-retained'), milestone));
     host.append(node('h3', 'game.items'));
     const cards = document.createElement('div'); cards.className = 'game-item-cards'; host.append(cards);
+    const itemDetails = document.createElement('details');
+    itemDetails.className = 'game-item-details';
+    itemDetails.open = priorItemDetails?.open ?? false;
+    const itemSummary = node('summary', 'game.item.details');
+    itemDetails.append(itemSummary, node('p', 'game.item.count-explanation'));
     for (const item of ['detection', 'airplane', 'revive'] as const) {
       const offer = attempt.items[item];
       const available = offer.offered && !reloadRequired && !authorityDirty &&
         (item !== 'airplane' || actions.airplaneTargetAvailable());
       const spent = offer.usesRemaining === 0;
-      const card = itemCard(item, available, spent, attempt.benben.temporaryCard);
-      const label = node('p', `shop.item.${item}`);
-      label.textContent = semanticCopy('game.item-status', { item, resource: offer.resource,
-        uses: offer.usesRemaining });
-      const state = node('p', spent ? 'game.item.spent' : available ? 'game.item.available' : 'game.item.unavailable');
-      state.className = 'game-item-state';
-      card.append(state, label);
-      if (item !== 'revive' && attempt.phase === 'active') card.append(button(`game.item.${item}`, item, available));
+      const card = itemCard(item, account.inventory[item], available, spent, attempt.benben.temporaryCard);
+      if (item !== 'revive' && attempt.phase === 'active') {
+        const use = button('game.item.use', item, available);
+        use.setAttribute('aria-label', presentationCopy(`game.item.${item}`));
+        card.append(use);
+        if (spent) card.append(node('p', 'game.item.spent'));
+      } else card.append(node('p', spent ? 'game.item.spent' : available ? 'game.item.available' : 'game.item.unavailable'));
       cards.append(card);
+      const status = document.createElement('p');
+      status.className = 'game-item-detail-status';
+      status.dataset.item = item;
+      status.textContent = semanticCopy('game.item-status', { item, resource: offer.resource, uses: offer.usesRemaining });
+      itemDetails.append(status, node('p', `game.item.explain.${item}`));
     }
     const luckyAvailable = attempt.items.automaticLuckyAvailable && !reloadRequired && !authorityDirty;
-    const lucky = itemCard('lucky', luckyAvailable, false, attempt.benben.temporaryCard);
-    lucky.append(node('p', 'shop.item.lucky'));
-    lucky.append(node('p', luckyAvailable ? 'game.lucky.automatic' : 'game.lucky.unavailable'));
+    const lucky = itemCard('lucky', account.inventory.lucky, luckyAvailable, false, attempt.benben.temporaryCard);
+    lucky.append(node('p', luckyAvailable ? 'game.lucky.short' : 'game.item.unavailable'));
     cards.append(lucky);
+    itemDetails.append(node('p', 'game.lucky.automatic'));
+    if (!luckyAvailable) itemDetails.append(node('p', 'game.lucky.unavailable'));
+    host.append(itemDetails);
     if (attempt.phase === 'pending-mine-encounter') {
       decisions.append(node('p', 'game.pending'));
       append('game.item.revive', 'revive', attempt.items.revive.offered);
@@ -256,7 +273,8 @@ export function createGamePresentation(host: HTMLElement, actions: GamePresentat
     if (helpOpen) for (const id of contexts.help) {
       if (!acknowledged.has(id)) host.append(node('p', `game.tutorial.${id}`));
     }
-    if (focused) {
+    if (itemDetailsFocused) itemSummary.focus({ preventScroll: true });
+    else if (focused) {
       const retained = host.querySelector<HTMLButtonElement>(`[data-game-action="${focused}"]`);
       (retained !== null && !retained.disabled ? retained :
         host.querySelector<HTMLButtonElement>('button:not(:disabled)'))?.focus();

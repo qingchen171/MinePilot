@@ -1,4 +1,10 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
+
+async function position(control: Locator) {
+  const bounds = await control.boundingBox();
+  expect(bounds).not.toBeNull();
+  return { center: bounds!.x + bounds!.width / 2, top: bounds!.y, width: bounds!.width };
+}
 
 test('1366×768 production Home, Levels and Game use separate artwork and preserve a real Attempt', async ({ page }, info) => {
   await page.setViewportSize({ width: 1366, height: 768 });
@@ -23,13 +29,32 @@ test('1366×768 production Home, Levels and Game use separate artwork and preser
   });
   expect(landingArt).toEqual([1672, 702]);
   await expect(page.getByRole('heading', { name: 'Home', exact: true })).toBeVisible();
+  const launch = page.locator('#page [data-action="route-levels"]');
+  const launchPosition = await position(launch);
+  expect(launchPosition.center).toBeGreaterThan(600);
+  expect(launchPosition.center).toBeLessThan(785);
+  expect(launchPosition.top).toBeGreaterThan(510);
+  expect(launchPosition.width).toBeGreaterThan(220);
+  const shop = page.locator('#navigation [data-action="route-shop"]');
+  expect((await position(shop)).center).toBeLessThan(240);
+  await expect.poll(() => page.evaluate(() => performance.getEntriesByType('resource').some(({ name }) =>
+    /\/shop-stall(?:-[\w-]+)?\.webp$/.test(new URL(name).pathname)))).toBe(true);
   await page.screenshot({ path: info.outputPath('slice-1-home-1366x768.png') });
 
-  await page.locator('#page [data-action="route-levels"]').click();
+  await shop.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#shop')).toBeVisible();
+  await page.getByRole('button', { name: 'Home', exact: true }).click();
+  expect(await page.evaluate(() => localStorage.getItem('minepilot:persistence:head'))).toBeNull();
+  await launch.click();
   await expect(page.getByRole('heading', { name: 'Levels', exact: true })).toBeVisible();
   const actualLevels = page.locator('[data-level-id]');
   await expect(actualLevels).toHaveCount(1);
   await expect(actualLevels).toHaveAttribute('data-level-id', 'level-001');
+  const levelPosition = await position(actualLevels);
+  expect(levelPosition.center).toBeGreaterThan(500);
+  expect(levelPosition.center).toBeLessThan(755);
+  expect(levelPosition.top).toBeGreaterThan(435);
   expect(await page.evaluate(() => localStorage.getItem('minepilot:persistence:head'))).toBeNull();
   await page.screenshot({ path: info.outputPath('slice-1-levels-1366x768.png') });
 
@@ -57,9 +82,10 @@ test('1366×768 production Home, Levels and Game use separate artwork and preser
 });
 
 test('missing presentation artwork leaves readable native controls and legal actions', async ({ page }) => {
-  await page.route(/\/core-pages\/(?:world|explorer|detection|flag)[^/]*\.(?:webp|png)$/, (route) => route.abort());
+  await page.route(/\/core-pages\/(?:world|explorer|shop-stall|detection|flag)[^/]*\.(?:webp|png)$/, (route) => route.abort());
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Home', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Shop', exact: true })).toBeVisible();
   await page.locator('#page [data-action="route-levels"]').click();
   await page.locator('[data-level-id="level-001"]').click();
   await expect(page.locator('.item-detection .game-item-art')).toBeHidden();

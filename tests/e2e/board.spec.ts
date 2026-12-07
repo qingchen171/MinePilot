@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { boardBrowserSave } from '../helpers/s5-06-browser-save';
-import { expectBoardArtwork } from '../helpers/board-art-pixels';
+import { expectBoardArtwork, expectReadableFlag } from '../helpers/board-art-pixels';
 
 async function openBoard(page: import('@playwright/test').Page) {
   await page.goto('/');
@@ -41,6 +41,22 @@ test('real board: public hidden cells, explicit Flag, right-click, primary Move 
   await expect(page.locator('[data-cell-index="1"]')).toHaveAttribute('data-appearance', 'flagged');
   await expect(page.locator('.board-hit-cell')).toHaveCount(81);
 });
+
+for (const width of [1366, 1024]) {
+  test(`production flag silhouette stays readable and inside its cell at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 768 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await openBoard(page);
+    const cell = page.locator('[data-cell-index="40"]');
+    await cell.click({ button: 'right' });
+    await expect(cell).toHaveAttribute('data-appearance', 'flagged');
+    await expectBoardArtwork(page, 'flag', [40], [41]);
+    const flagged = await page.locator('#game-stage canvas').screenshot({ scale: 'css' });
+    await cell.click({ button: 'right' });
+    await expect(cell).toHaveAttribute('data-appearance', 'unknown');
+    await expectReadableFlag(page, flagged, 40, 41);
+  });
+}
 
 test('native same-target double click is one submission, while another target remains immediately usable', async ({ page }) => {
   await openBoard(page);

@@ -26,10 +26,26 @@ test('actual Game: tutorial ack is explicit, Airplane uses selected DOM target, 
   await expect(artwork).toHaveCount(4);
   await expect.poll(() => artwork.evaluateAll((images) => images.every((node) =>
     node instanceof HTMLImageElement && node.naturalWidth > 0 && node.alt === ''))).toBe(true);
+  await expect(page.locator('.game-item-name')).toHaveText(['Detection ×2', 'Airplane ×1', 'Revive ×1', 'Lucky ×1']);
   await expect(page.locator('.item-revive')).toHaveAttribute('data-item-state', 'unavailable');
   await expect(page.locator('.item-lucky')).toHaveAttribute('data-item-state', 'available');
+  await expect(page.locator('.item-lucky')).toContainText('Automatic');
+  await expect(page.locator('.item-lucky button')).toHaveCount(0);
   const airplane = page.locator('[data-game-action="airplane"]');
   const airplaneCard = page.locator('.item-airplane');
+  const itemDetails = page.locator('.game-item-details');
+  const itemSummary = itemDetails.locator('summary');
+  const airplaneDetails = itemDetails.locator('[data-item="airplane"]');
+  await expect(airplaneDetails).toBeHidden();
+  await itemSummary.focus();
+  await page.keyboard.press('Enter');
+  await expect(airplaneDetails).toBeVisible();
+  await page.locator('[data-cell-index="0"]').hover();
+  await expect(itemSummary).toBeFocused();
+  await expect(airplaneDetails).toBeVisible();
+  await page.keyboard.press('Space');
+  await expect(airplaneDetails).toBeHidden();
+  await page.getByRole('button', { name: 'Home' }).first().focus();
   await expect(airplaneCard).toHaveAttribute('data-item-state', 'unavailable');
   await expect(airplane).toBeDisabled();
   const before = await revision(page);
@@ -44,7 +60,8 @@ test('actual Game: tutorial ack is explicit, Airplane uses selected DOM target, 
   expect(await revision(page)).toBe(before + 1);
   await expect(page.locator('[data-game-action="airplane"]')).toBeDisabled();
   await expect(airplaneCard).toHaveAttribute('data-item-state', 'spent');
-  await expect(page.locator('.game-detail')).toContainText('Uses remaining: 0');
+  await expect(airplaneCard.locator('.game-item-name')).toHaveText('Airplane ×0');
+  await expect(airplaneDetails).toContainText('Uses remaining: 0');
   const ack = page.locator('[data-game-action="acknowledge-tutorial"]');
   await page.locator('.game-tutorial-drawer > summary').click();
   await expect(ack).toBeVisible();
@@ -53,7 +70,8 @@ test('actual Game: tutorial ack is explicit, Airplane uses selected DOM target, 
   expect(await revision(page)).toBe(beforeAck + 1);
   await page.reload();
   await page.getByRole('button', { name: 'Continue' }).click();
-  await expect(page.locator('.game-detail')).toContainText('Uses remaining: 0');
+  await expect(airplaneDetails).toContainText('Uses remaining: 0');
+  await expect(airplaneCard.locator('.game-item-name')).toHaveText('Airplane ×0');
   await expect(airplaneCard).toHaveAttribute('data-item-state', 'spent');
   await expect(page.locator('[data-game-action="acknowledge-tutorial"]')).not.toHaveAttribute('data-milestone-id', 'l1-movement-current-number');
 });
@@ -125,11 +143,11 @@ test('Benben claim is a separate guarded action and the temporary card survives 
   await page.getByRole('button', { name: 'Continue' }).click();
   await page.locator('[data-game-action="claim-benben"]').click();
   expect(await revision(page)).toBe(before + 1);
-  await expect(page.locator('.game-detail')).toContainText('Temporary item');
+  await expect(page.locator('.game-item-card[data-temporary-state="held"]')).toContainText('Temporary card');
   await expect(page.locator('[data-game-action="claim-benben"]')).toHaveCount(0);
   await page.reload();
   await page.getByRole('button', { name: 'Continue' }).click();
-  await expect(page.locator('.game-detail')).toContainText('Temporary item');
+  await expect(page.locator('.game-item-card[data-temporary-state="held"]')).toContainText('Temporary card');
 });
 
 test('temporary Detection is consumed before Account inventory and expires on committed Restart', async ({ page }) => {
@@ -139,14 +157,16 @@ test('temporary Detection is consumed before Account inventory and expires on co
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.locator('.game-detail')).toContainText('Temporary card');
   const detectionCard = page.locator('.item-detection');
+  const detectionDetails = page.locator('.game-item-details [data-item="detection"]');
   await expect(detectionCard).toHaveAttribute('data-temporary-state', 'held');
   await expect(detectionCard).toHaveAttribute('data-item-state', 'available');
+  await expect(detectionCard.locator('.game-item-name')).toHaveText('Detection ×2');
   const before = await revision(page);
   await page.locator('[data-game-action="detection"]').click();
   expect(await revision(page)).toBe(before + 1);
-  await expect(page.locator('.game-detail')).toContainText('Temporary item used');
-  await expect(page.locator('.game-detail')).toContainText('Uses remaining: 1');
-  await expect(page.locator('.game-detail')).toContainText('Inventory');
+  await expect(detectionCard.locator('.game-item-temporary')).toHaveText('Temporary item used');
+  await expect(detectionDetails).toContainText('Inventory. Uses remaining: 1');
+  await expect(detectionCard.locator('.game-item-name')).toHaveText('Detection ×2');
   await expect(detectionCard).toHaveAttribute('data-temporary-state', 'consumed');
   // An independently legal inventory use remains available after Benben's card is consumed.
   await expect(detectionCard).toHaveAttribute('data-item-state', 'available');
@@ -160,9 +180,9 @@ test('temporary Detection is consumed before Account inventory and expires on co
   await page.locator('[data-game-action="confirm-restart"]').click();
   await page.locator('[data-game-action="restart"]').click();
   expect(await revision(page)).toBe(before + 2);
-  await expect(page.locator('.game-detail')).not.toContainText('Temporary item used');
+  await expect(detectionCard.locator('.game-item-temporary')).toHaveCount(0);
   await expect(detectionCard).not.toHaveAttribute('data-temporary-state', /./);
-  await expect(page.locator('.game-detail')).toContainText('Uses remaining: 2');
+  await expect(detectionDetails).toContainText('Uses remaining: 2');
 });
 
 test('committed win offers Replay/Dismiss but not unavailable Next in the one-level catalog', async ({ page }) => {

@@ -1,28 +1,29 @@
-/* Layers for the two route views. Only real HTML controls receive input. */
+/* Scenic layers are presentation only; the native buttons provide every hit target. */
 html:is([data-page="home"], [data-page="levels"]) {
-  color: #452710;
-  background: #a9ddf1;
+  color: #47230f;
+  background: #83c5ed;
 }
 
 html:is([data-page="home"], [data-page="levels"]) main {
-  --wood-panel: linear-gradient(155deg, #965824, #683815 52%, #4c260f);
-  --gold-edge: #f2c16a;
-  --cream: #fff5d9;
+  --wood: repeating-linear-gradient(4deg, #fff0 0 9px, #ffcb742b 10px 11px, #fff0 13px 23px),
+    linear-gradient(163deg, #a65d21, #76401a 52%, #542809);
+  --edge: #ffd179;
+  --cream: #fff4d0;
   --world-backdrop: url('../assets/core-pages/world.webp');
-  width: 100%;
-  min-height: 100svh;
   position: relative;
   isolation: isolate;
-  padding: clamp(12px, 2vw, 32px);
-  gap: clamp(8px, 1.6vh, 18px);
-  grid-template: "nav" auto "brand" auto "status" auto "page" minmax(400px, 1fr) / minmax(0, 1fr);
+  width: 100%;
+  min-height: max(640px, 100svh);
+  padding: clamp(16px, 2.5vh, 30px) clamp(16px, 2.4vw, 44px) 0;
+  gap: clamp(7px, 1.5vh, 16px);
+  grid-template: "brand" auto "status" auto "page" 1fr / minmax(0, 1fr);
   background: var(--world-backdrop) center center / cover no-repeat,
-    radial-gradient(ellipse at 74% 28%, #d9f6ff, transparent 44%),
-    linear-gradient(#6eb9e8 54%, #9addbf 88%, #a6ce74);
+    radial-gradient(ellipse at 74% 28%, #def7ff, transparent 44%),
+    linear-gradient(#70bce8 54%, #9bddbe 88%, #9fcb71);
 }
 
 html[data-page="levels"] main {
-  background-position: 65% 75%, center, center;
+  background-position: 62% 80%, center, center;
 }
 
 html:is([data-page="home"], [data-page="levels"]) main::before {
@@ -30,88 +31,121 @@ html:is([data-page="home"], [data-page="levels"]) main::before {
   position: absolute;
   pointer-events: none;
   z-index: -1;
-  left: clamp(16px, 9vw, 180px);
-  bottom: clamp(60px, 16vh, 175px);
-  width: min(38vw, 55vh, 530px);
-  aspect-ratio: 1;
+  left: clamp(116px, 13.4vw, 256px);
+  bottom: clamp(77px, 17vh, 205px);
+  width: min(36vw, 54vh, 590px);
+  aspect-ratio: 702 / 768;
   background: url('../assets/core-pages/explorer.webp') center bottom / contain no-repeat;
-  filter: drop-shadow(0 14px 9px #4b351d55);
+  filter: drop-shadow(0 10px 7px #4b351d66);
 }
 
 html[data-page="levels"] main::before {
-  left: clamp(26px, 15vw, 260px);
-  bottom: clamp(90px, 21vh, 220px);
-  width: min(30vw, 50vh, 380px);
+  left: clamp(130px, 18.5vw, 350px);
+  bottom: clamp(120px, 23.1vh, 255px);
+  width: min(27vw, 42vh, 460px);
+}
+
+html[data-page="levels"] main::after {
+  /* A flat trailhead in the meadow under the one real map stop. */
+  content: '';
+  position: absolute;
+  z-index: -2;
+  pointer-events: none;
+  left: 25%;
+  bottom: clamp(67px, 12.5vh, 149px);
+  width: 29%;
+  height: clamp(26px, 5.7vh, 72px);
+  transform: rotate(4deg);
+  border-radius: 45%;
+  background: radial-gradient(ellipse, #c3a65d 7%, #dabc71 32%, #d9b760bb 56%, transparent 71%);
 }
 
 html:is([data-page="home"], [data-page="levels"]) main > h1 {
   grid-area: brand;
+  position: relative;
+  isolation: isolate;
   justify-self: center;
-  margin: .18em 0 0;
-  padding: .08em .65em .18em;
-  max-width: 100%;
+  margin: 0;
+  padding: .13em .97em .25em;
+  max-width: min(62%, 16ch);
   box-sizing: border-box;
-  border: .055em solid var(--gold-edge);
-  border-radius: 22% 15% 19% 13% / 24% 20% 20% 27%;
-  background: repeating-linear-gradient(3deg, #fff0 0 .12em, #f7ba592a .13em .15em, #fff0 .16em .29em),
-    var(--wood-panel);
-  box-shadow: inset 0 .055em #ffd68aa8, inset 0 -.08em #4527108c,
-    0 .08em #3f240f, 0 .13em .25em #34210988;
-  color: #ffdb7b;
-  font-size: clamp(2.6rem, min(6.5vw, 10vh), 6.75rem);
+  border: .055em solid var(--edge);
+  border-radius: 20% 14% 18% 17% / 23% 18% 28% 21%;
+  background: var(--wood);
+  box-shadow: inset 0 .062em #ffdda192, inset 0 -.089em #49200577,
+    0 .056em #97571b, 0 .114em #4d280f, 0 .16em .18em #3f230955;
+  color: #ffde7b;
+  font-size: clamp(2.8rem, min(7vw, 13vh), 7.5rem);
   font-weight: 950;
-  letter-spacing: .012em;
-  line-height: 1.15;
+  letter-spacing: .005em;
+  line-height: 1;
   overflow-wrap: anywhere;
-  text-shadow: 0 .018em #76320e, 0 .043em #4b240e, 0 -.014em #fff3b3;
+  text-align: center;
+  text-shadow: 0 .025em #a3521c, 0 .056em #71331a, 0 .075em #59240c, 0 -.015em #fff5be;
+}
+
+html[data-page="levels"] main > h1 {
+  font-size: clamp(2.35rem, min(6vw, 10vh), 6rem);
 }
 
 html:is([data-page="home"], [data-page="levels"]) #status {
   grid-area: status;
-  align-self: start;
   justify-self: center;
-  max-width: 60ch;
+  max-width: min(100%, 60ch);
   margin: 0;
   color: var(--cream);
 }
 
 html:is([data-page="home"], [data-page="levels"]) #status:not(:empty) {
   padding: .4rem .8rem;
-  background: #302046;
+  background: #342746;
   border-radius: .5rem;
+  text-align: center;
 }
 
 html:is([data-page="home"], [data-page="levels"]) #navigation {
-  grid-area: nav;
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.core-route-shortcuts,
+.core-route-utilities {
+  display: flex;
+  gap: .5rem;
+  position: absolute;
+  top: clamp(16px, 3vh, 36px);
   align-items: start;
 }
 
-html:is([data-page="home"], [data-page="levels"]) #navigation [data-action="route-shop"] {
-  margin-inline-end: auto;
-}
+.core-route-shortcuts { left: clamp(16px, 2.4vw, 42px); }
+.core-route-utilities { right: clamp(16px, 2.4vw, 42px); }
 
 html:is([data-page="home"], [data-page="levels"]) :is(#navigation, #page) button {
-  --button-edge: #b6e8ff;
+  --button-edge: #b8e9ff;
   --button-radius: .8rem;
   --button-face: var(--adventure-blue);
-  --button-shadow: inset 0 2px #d2f1ff66, 0 3px #073257, 0 6px 12px #1a263c55;
+  --button-shadow: inset 0 2px #d8f5ff77, 0 3px #0b3359, 0 6px 12px #1a263c55;
+  position: relative;
+  isolation: isolate;
+  pointer-events: auto;
   min-height: 44px;
   max-width: 100%;
-  padding: .54rem .93rem;
+  padding: .54rem .9rem;
   box-sizing: border-box;
   border: 2px solid transparent;
   background: transparent;
-  position: relative;
-  isolation: isolate;
   color: white;
   font: inherit;
   font-weight: 800;
   line-height: 1.25;
+  text-shadow: 0 2px #19233b;
   overflow-wrap: anywhere;
   cursor: pointer;
 }
 
-/* Paint the curved face separately to keep the entire rectangular target active. */
 html:is([data-page="home"], [data-page="levels"]) :is(#navigation, #page) button::before {
   content: '';
   pointer-events: none;
@@ -125,7 +159,7 @@ html:is([data-page="home"], [data-page="levels"]) :is(#navigation, #page) button
 }
 
 html:is([data-page="home"], [data-page="levels"]) #navigation [aria-current="page"] {
-  --button-edge: #ffdc8d;
+  --button-edge: #f8d889;
 }
 
 html:is([data-page="home"], [data-page="levels"]) :is(#navigation, #page) button:hover:enabled {
@@ -133,131 +167,263 @@ html:is([data-page="home"], [data-page="levels"]) :is(#navigation, #page) button
 }
 
 html:is([data-page="home"], [data-page="levels"]) :is(#navigation, #page) button:focus-visible {
-  outline: 3px solid #17194e;
-  outline-offset: 3px;
+  outline: 3px solid #161b50;
+  outline-offset: 4px;
+  box-shadow: 0 0 0 4px #fff8db;
+}
+
+html:is([data-page="home"], [data-page="levels"]) .core-route-shortcuts button {
+  --button-face: linear-gradient(#1d6293ed, #153a6ff5);
+  --button-radius: .55rem;
+  padding-inline: .52rem;
+  font-size: .8rem;
+}
+
+html:is([data-page="home"], [data-page="levels"]) .core-route-utilities button,
+html[data-page="levels"] #navigation > [data-action="route-home"] {
+  --button-radius: 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: clamp(65px, 6vw, 106px);
+  gap: .12em;
+  padding: .3rem .52rem .48rem;
+  font-size: clamp(.77rem, 1.16vw, 1.05rem);
+}
+
+.core-route-symbol {
+  font: 900 clamp(1.5rem, 3vw, 2.8rem)/1 "Segoe UI Symbol", system-ui, sans-serif;
+  color: #fff3ce;
+  text-shadow: 0 2px #202644;
+}
+
+html[data-page="levels"] #navigation > [data-action="route-home"] {
+  position: absolute;
+  left: clamp(16px, 2.4vw, 42px);
+  bottom: clamp(34px, 6vh, 85px);
+}
+
+html:is([data-page="home"], [data-page="levels"]) #navigation [data-action="route-shop"] {
+  --button-edge: #ffcd6f;
+  --button-face: var(--wood);
+  --button-shadow: inset 0 1px #ffdfa0aa, 0 4px #63320d, 0 7px 10px #3d210888;
+  position: absolute;
+  left: clamp(18px, 2.1vw, 45px);
+  top: clamp(104px, 22%, 210px);
+  width: clamp(108px, 13vw, 211px);
+  aspect-ratio: .94;
+  display: grid;
+  align-content: end;
+  padding: 0 0 clamp(47px, 5.3vw, 92px);
+  color: #fff4dc;
+  font-size: clamp(1.08rem, 2vw, 1.8rem);
+  text-shadow: 0 2px #48240d;
+}
+
+html:is([data-page="home"], [data-page="levels"]) #navigation [data-action="route-shop"]::before {
+  inset: auto 13% auto;
+  bottom: clamp(44px, 4.95vw, 87px);
+  min-height: 1.27em;
+}
+
+html:is([data-page="home"], [data-page="levels"]) #navigation [data-action="route-shop"]::after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  z-index: -2;
+  inset: -6% -7% 0;
+  background: url('../assets/core-pages/shop-stall.webp') center top / contain no-repeat;
+  filter: drop-shadow(0 8px 8px #3b270d50);
 }
 
 html:is([data-page="home"], [data-page="levels"]) #page {
   grid-area: page;
-  align-content: end;
-  justify-items: start;
-  width: min(100%, 460px);
-  margin-inline: auto clamp(0px, 8vw, 150px);
-  padding-bottom: clamp(30px, 8vh, 100px);
-  box-sizing: border-box;
-  gap: .75rem;
+  justify-items: center;
+  align-content: start;
+  grid-auto-rows: max-content;
+  grid-template-rows: auto;
+  gap: .7rem;
+  min-width: 0;
 }
 
-html[data-page="levels"] #page {
-  align-content: center;
-  padding-bottom: 0;
+html[data-page="home"] #page {
+  align-content: end;
+  padding-bottom: clamp(31px, 7.2vh, 86px);
 }
 
 html:is([data-page="home"], [data-page="levels"]) #page h2 {
-  padding: .35em 1.15em;
-  border: 2px solid var(--gold-edge);
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: .35em 1.1em;
+  border: 2px solid var(--edge);
   border-radius: .7rem;
-  background: var(--wood-panel);
+  background: var(--wood);
   color: var(--cream);
   font-size: clamp(1.3rem, 2.25vw, 2rem);
   text-shadow: 0 2px #3b1f0c;
   box-shadow: 0 4px #4c260f;
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 
-html:is([data-page="home"], [data-page="levels"]) #page [role="status"],
-.core-home-camp, .core-replacement {
-  width: 100%;
-  min-width: 0;
+html[data-page="home"] #page .core-home-heading:not(:focus-visible) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+html:is([data-page="home"], [data-page="levels"]) #page :is([role="status"], .core-replacement) {
+  width: min(100%, 460px);
   box-sizing: border-box;
   padding: .85rem 1rem;
   border: 3px solid #94602e;
   border-radius: 1rem;
   background: linear-gradient(130deg, #fff7df, #f0d296);
-  box-shadow: inset 0 0 0 2px #fff9d9, 0 5px 0 #653914, 0 11px 20px #432a2355;
+  box-shadow: inset 0 0 0 2px #fff9d9, 0 5px #653914, 0 11px 20px #432a2355;
   overflow-wrap: anywhere;
 }
 
-.core-home-camp, .core-replacement {
+.core-replacement {
   display: grid;
   gap: .8rem;
-  padding: clamp(14px, 2vw, 28px);
+  margin-top: clamp(28px, 8vh, 120px) !important;
 }
+.core-replacement p, .core-account p { margin: 0; }
 
-.core-home-camp :is(h3, p), .core-replacement p { margin: 0; }
+.core-home-camp {
+  display: grid;
+  gap: .85rem;
+  justify-items: center;
+  max-width: 100%;
+}
 
 .core-account {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: .4rem 1.2rem;
-  padding-bottom: .5rem;
-  border-bottom: 1px solid #ad7b43;
+  padding: .28rem .7rem;
+  border-radius: 1rem;
+  background: #492b19e8;
+  color: #fff6dc;
+  font-size: .88rem;
+  font-weight: 750;
+  overflow-wrap: anywhere;
 }
-
-.core-account h3 { font-size: 1rem; }
-.core-account p { font-weight: 700; }
 
 .core-home-choices {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: .8rem;
 }
 
-html:is([data-page="home"], [data-page="levels"]) #page :is(.core-launch, [data-level-id]) {
-  --button-edge: #ffdf8c;
-  --button-radius: 1.4rem;
-  --button-face: linear-gradient(#477c22, #2c6818 53%, #184513);
-  --button-shadow: inset 0 2px #e9f9b088, 0 4px #a66a14, 0 7px 15px #302b2499;
-  padding: .55em 1.15em;
-  color: #fff8db;
-  font-size: clamp(1.15rem, 2.4vw, 1.7rem);
-  text-shadow: 0 2px #213f10;
+html[data-page="home"] #page .core-launch {
+  --button-edge: #ffdd77;
+  --button-radius: .9em;
+  --button-face: radial-gradient(ellipse at 50% -24%, #c3f37f, transparent 62%),
+    linear-gradient(#68bd2b, #419416 52%, #26750d 54%, #1d550a);
+  --button-shadow: inset 0 3px #fff6ad, inset 0 0 0 6px #7fb417,
+    0 5px #bc771d, 0 9px #6b3b10, 0 14px 22px #2e281866;
+  min-width: min(17rem, 77vw);
+  padding: .5em 1.54em;
+  color: #fff1b1;
+  font-size: clamp(1.6rem, 3.25vw, 3.25rem);
+  font-weight: 950;
+  text-shadow: 0 2px #473000, 0 4px #31430e;
+}
+
+html[data-page="levels"] #page {
+  grid-template-rows: auto 1fr;
+  padding-bottom: clamp(82px, 16.7vh, 186px);
 }
 
 .core-level-trail {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
+  align-self: end;
+  justify-content: center;
   width: max-content;
-  max-width: 100%;
-  gap: 1rem;
-  padding: .62rem .82rem;
-  box-sizing: border-box;
+  max-width: min(100%, 560px);
+  gap: 1.2rem;
+  padding: 0;
   list-style: none;
-  border: 3px solid #f2c16a;
-  border-radius: 1.1rem;
-  background: repeating-linear-gradient(2deg, #fff0 0 12px, #f0a45c22 13px 14px, #fff0 16px 32px),
-    linear-gradient(155deg, #8b4f22, #603216);
-  box-shadow: inset 0 0 0 2px #4f2e18, 0 5px #4c260f, 0 12px 22px #432c2c88;
+  transform: translateX(-4vw);
 }
 
 .core-level-stop {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: .8rem;
+  display: grid;
+  justify-items: center;
+  gap: .65rem;
   color: #fff5d9;
 }
 
 html[data-page="levels"] #page [data-level-id] {
+  --button-edge: #ffdb5c;
+  --button-face: radial-gradient(ellipse at 49% 0, #9bea38 1%, #4db515 69%, #2c870b 86%);
+  --button-shadow: inset 0 0 0 4px #f9ae20, inset 0 0 0 6px #fff294,
+    inset 0 8px 12px #e8ff854d, 0 8px #c0781a, 0 13px #743615, 0 17px 18px #332b1d88;
   display: grid;
   justify-items: center;
-  gap: .13em;
+  width: clamp(122px, 12vw, 202px);
+  padding: clamp(34px, 5.5vh, 62px) 3px .2rem;
+  font-size: clamp(1.8rem, 4vw, 3.2rem);
+  line-height: 1.12;
+}
+
+html[data-page="levels"] #page [data-level-id]::before {
+  inset: 27% 1% 15%;
+  border-radius: 50%;
+}
+
+html[data-page="levels"] #page [data-level-id]::after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  top: 2%;
+  left: 50%;
+  width: .63em;
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  transform: translateX(-50%) rotate(-45deg);
+  border: 2px solid #ffcd8f;
+  border-radius: 53% 52% 53% 6%;
+  background: radial-gradient(circle, #ffde73 0 19%, #fff5bf 22% 27%, transparent 30%),
+    linear-gradient(150deg, #ff7848, #da3223 67%, #a61d10);
+  box-shadow: inset 0 2px #ffa879, -2px 2px 0 #7f230f, 0 4px 8px #301a2255;
 }
 
 html[data-page="levels"] #page [data-level-id][data-access="completed"] {
-  --button-face: linear-gradient(#2685c4, #14568c 62%, #123b5b);
+  --button-face: linear-gradient(#3199db, #156096 66%, #154568);
 }
 
 html[data-page="levels"] #page [data-level-id]:disabled {
-  --button-face: #655646;
+  --button-face: #766849;
   --button-edge: #b7a98c;
   --button-shadow: 0 4px #463e32;
-  color: #fff5df;
-  text-shadow: none;
   cursor: default;
 }
+html[data-page="levels"] #page [data-level-id]:disabled::after { display: none; }
 
-.core-level-access { font-size: .58em; }
+.core-level-name { color: #fff3b1; text-shadow: 0 3px #3e4c16; }
+
+.core-level-access,
+.core-level-stop > span {
+  padding: .22em .62em;
+  border: 1px solid #edb977;
+  border-radius: .38rem;
+  background: var(--wood);
+  box-shadow: 0 3px #5b2f12;
+  font-weight: 800;
+  line-height: 1.25;
+  text-shadow: 0 2px #42220b;
+}
+.core-level-access { font-size: .33em; }
+.core-level-stop > span { font-size: .82rem; }
 
 @media (max-width: 1024px) and (max-resolution: 1dppx) {
   html:is([data-page="home"], [data-page="levels"]) main {
@@ -265,18 +431,31 @@ html[data-page="levels"] #page [data-level-id]:disabled {
   }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 1120px) {
+  html[data-page="home"] main > h1 {
+    font-size: clamp(2.8rem, min(6vw, 12vh), 7.5rem);
+  }
+}
+
+@media (max-width: 840px) {
   html:is([data-page="home"], [data-page="levels"]) main {
-    grid-template-rows: auto auto auto minmax(260px, 1fr);
+    padding-top: max(73px, 11vh);
   }
   html:is([data-page="home"], [data-page="levels"]) main::before {
-    left: -4vw;
-    bottom: min(48%, 260px);
-    width: min(45vw, 260px);
+    left: min(17vw, 130px);
+    bottom: 27vh;
   }
-  html:is([data-page="home"], [data-page="levels"]) #page {
-    margin-inline: auto;
-    align-content: end;
-    padding-bottom: 10px;
+}
+
+@media (max-width: 550px) {
+  html:is([data-page="home"], [data-page="levels"]) main > h1 { max-width: 100%; }
+  .core-route-shortcuts, .core-route-utilities { gap: .2rem; }
+  html:is([data-page="home"], [data-page="levels"]) .core-route-shortcuts button { padding-inline: .32rem; }
+  html:is([data-page="home"], [data-page="levels"]) .core-route-utilities button { min-width: 48px; }
+  html:is([data-page="home"], [data-page="levels"]) #navigation [data-action="route-shop"] {
+    width: 82px;
+    top: 36%;
   }
+  html:is([data-page="home"], [data-page="levels"]) main::before { left: 28%; }
+  .core-level-trail { transform: none; }
 }

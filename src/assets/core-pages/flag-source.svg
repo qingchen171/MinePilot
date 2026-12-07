@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="166" height="250" viewBox="0 0 166 250">
+  <defs>
+    <linearGradient id="gold">
+      <stop stop-color="#85360c"/>
+      <stop offset=".34" stop-color="#ffd368"/>
+      <stop offset=".58" stop-color="#ffe59b"/>
+      <stop offset=".8" stop-color="#c46b19"/>
+      <stop offset="1" stop-color="#6b2e0f"/>
+    </linearGradient>
+    <linearGradient id="base" x2="0" y2="1">
+      <stop stop-color="#ffda69"/>
+      <stop offset=".43" stop-color="#e5962b"/>
+      <stop offset="1" stop-color="#87350f"/>
+    </linearGradient>
+    <radialGradient id="finial" cx=".34" cy=".28" r=".73">
+      <stop stop-color="#fff2ba"/>
+      <stop offset=".38" stop-color="#ffd366"/>
+      <stop offset=".78" stop-color="#cb6e17"/>
+      <stop offset="1" stop-color="#9c420b"/>
+    </radialGradient>
+    <linearGradient id="pennant" x2=".3" y2="1">
+      <stop stop-color="#ff8874"/>
+      <stop offset=".21" stop-color="#ff4a43"/>
+      <stop offset=".55" stop-color="#ed181f"/>
+      <stop offset="1" stop-color="#950526"/>
+    </linearGradient>
+    <linearGradient id="fold" x2=".24" y2="1">
+      <stop stop-color="#e92437"/>
+      <stop offset="1" stop-color="#780824"/>
+    </linearGradient>
+  </defs>
+  <g id="stand" stroke="#542519" stroke-linejoin="round">
+    <path d="M12 227c0-12 20-21 48-21s47 9 47 21v5c0 8-24 13-47 13s-48-5-48-13z"
+          fill="url(#base)" stroke-width="8"/>
+    <ellipse cx="60" cy="224" rx="37" ry="9" fill="#ffd47b" stroke-width="3"/>
+    <path d="M41 40h31v176c-2 9-28 9-31 0z" fill="url(#gold)" stroke-width="8"/>
+  </g>
+  <g id="cloth" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M61 43c27-18 56 11 81 11l13-1c3 0 4 4 1 7-13 16-19 29-21 45
+             -20-4-40 29-76 25z" fill="url(#pennant)" stroke="#5b111d" stroke-width="10"/>
+    <path d="M65 109c35 1 42-20 72-22l-2 15c-29 0-43 25-70 24z" fill="url(#fold)"/>
+    <path d="M69 48c22-10 46 13 77 11" fill="none" stroke="#ffd1ad" stroke-width="7"/>
+    <path d="M77 61c16-1 25 9 38 12" fill="none" stroke="#ffbf9c" stroke-width="4" opacity=".62"/>
+    <path d="M65 47v75" fill="none" stroke="#9b1022" stroke-width="7"/>
+  </g>
+  <g id="pole-cap">
+    <circle cx="56" cy="27" r="21" fill="url(#finial)" stroke="#562310" stroke-width="8"/>
+    <ellipse cx="50" cy="21" rx="9" ry="6" fill="#fff1ba" transform="rotate(-18 50 21)"/>
+    <path d="M48 53v151" stroke="#ffe096" stroke-width="4" stroke-linecap="round" opacity=".86"/>
+    <path d="M23 226c6 3 14 4 21 4" fill="none" stroke="#fff0ad" stroke-width="4" stroke-linecap="round"/>
+  </g>
+</svg>

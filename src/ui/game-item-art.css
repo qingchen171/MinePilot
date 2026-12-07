@@ -1,14 +1,15 @@
 .game-item-card {
   display: grid;
   align-content: start;
-  gap: 4px;
+  gap: 3px;
   min-width: 0;
   overflow-wrap: anywhere;
+  text-align: center;
 }
 
 .game-item-art {
   display: block;
-  width: min(100%, 53px);
+  width: min(100%, 48px);
   aspect-ratio: 1;
   object-fit: contain;
   justify-self: center;
@@ -23,8 +24,13 @@
   opacity: .78;
 }
 
-.game-item-card[data-item-state='available'] .game-item-state { color: #215319; }
-.game-item-state { font-weight: 750; }
+#game-controls .game-item-card .game-item-name { color: #583013; font-size: 13px; font-weight: 750; }
+#game-controls .game-item-card button { min-height: 28px; }
+
+#game-controls .game-item-details { padding: 5px 3px; font-size: 12px; }
+#game-controls .game-item-details p { margin: 3px 0 6px; overflow-wrap: anywhere; }
+#game-controls .game-item-detail-status { font-weight: 700; color: #583013; }
+#game-controls .game-item-details summary:focus-visible { outline: 3px solid #172f84; outline-offset: 1px; }
 
 .game-item-card .game-item-temporary {
   background: #704626;
