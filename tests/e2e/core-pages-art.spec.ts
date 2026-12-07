@@ -105,3 +105,19 @@ test('missing presentation artwork leaves readable native controls and legal act
   await expect(page.locator('[data-cell-index="13"]')).toHaveAttribute('data-appearance', 'flagged');
   await expect(page.locator('[data-cell-index="13"]')).toHaveAccessibleName(/Flagged cell/i);
 });
+
+test('narrow Home keeps existing navigation groups independently reachable', async ({ page }) => {
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 780 });
+    await page.goto('/');
+    const occluded = await page.locator('#navigation button').evaluateAll((controls) =>
+      controls.filter((button) => {
+        const rect = button.getBoundingClientRect();
+        const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+        return !button.contains(hit);
+      }).map((button) => (button as HTMLElement).dataset.action));
+    expect(occluded, `navigation hit targets at ${width}px`).toEqual([]);
+    await page.locator('#navigation [data-action="route-levels"]').click();
+    await expect(page.locator('[data-level-id="level-001"]')).toBeVisible();
+  }
+});

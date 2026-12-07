@@ -449,13 +449,39 @@ html[data-page="levels"] #page [data-level-id]:disabled::after { display: none; 
 }
 
 @media (max-width: 550px) {
+  html:is([data-page="home"], [data-page="levels"]) main {
+    grid-template: "nav" auto "brand" auto "status" auto "page" 1fr / minmax(0, 1fr);
+    padding-top: 12px;
+  }
   html:is([data-page="home"], [data-page="levels"]) main > h1 { max-width: 100%; }
-  .core-route-shortcuts, .core-route-utilities { gap: .2rem; }
+  html:is([data-page="home"], [data-page="levels"]) #navigation {
+    display: flex;
+    position: static;
+    grid-area: nav;
+  }
+  .core-route-shortcuts, .core-route-utilities {
+    position: static;
+    flex-wrap: wrap;
+    max-width: 100%;
+    gap: .2rem;
+  }
   html:is([data-page="home"], [data-page="levels"]) .core-route-shortcuts button { padding-inline: .32rem; }
   html:is([data-page="home"], [data-page="levels"]) .core-route-utilities button { min-width: 48px; }
-  html:is([data-page="home"], [data-page="levels"]) #navigation [data-action="route-shop"] {
-    width: 82px;
-    top: 36%;
+  html:is([data-page="home"], [data-page="levels"]) #navigation [data-action="route-shop"],
+  html[data-page="levels"] #navigation > [data-action="route-home"] {
+    position: relative;
+    inset: auto;
+    width: auto;
+    aspect-ratio: auto;
+    padding: .54rem .9rem;
+    font-size: .8rem;
+  }
+  html:is([data-page="home"], [data-page="levels"]) #navigation [data-action="route-shop"]::before {
+    inset: -2px;
+    min-height: 0;
+  }
+  html:is([data-page="home"], [data-page="levels"]) #navigation [data-action="route-shop"]::after {
+    display: none;
   }
   html:is([data-page="home"], [data-page="levels"]) main::before { left: 28%; }
   .core-level-trail { transform: none; }
